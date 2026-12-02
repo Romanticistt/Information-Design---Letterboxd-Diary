@@ -192,6 +192,6 @@
   @media (max-width: 640px) { .postcard { grid-template-columns: 1fr; } .front { border-right: 0; border-bottom: 1px dashed #b9b08f; } .back { padding-top: 14px; } }
   .label { fill: var(--ink); font-family: var(--mono); paint-order: stroke; stroke: #0d0b12; stroke-width: 3px; }
   .count { fill: #f3dc9c; font-family: var(--mono); }
-  .hoverline { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); z-index: 6; width: max-content; max-width: min(900px, 92vw); text-align: center; color: #e2dccf; font-size: 13px; line-height: 1.45; background: #000c; padding: 5px 14px; margin: 0; }
+  .hoverline { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); z-index: 6; width: max-content; max-width: min(900px, 92vw); text-align: center; color: #e2dccf; font-size: 13px; line-height: 1.45; background: #000; padding: 5px 14px; margin: 0; }
   @media (max-width: 760px) { .text { position: static; order: -1; padding: 8px 16px 0; max-width: none; } .floor { height: 22vh; } }
 </style>

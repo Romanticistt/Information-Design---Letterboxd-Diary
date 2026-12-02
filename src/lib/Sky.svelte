@@ -219,7 +219,7 @@
   .title { font-family: var(--script); font-size-adjust: 0.46; font-size: 40px; line-height: 1.2; margin: 0; }
   .sub { color: var(--mute); font-size: 12px; margin: 0; max-width: 70ch; }
   svg { flex: 1; width: 100%; min-height: 0; display: block; }
-  .hoverline { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); z-index: 6; width: max-content; max-width: min(900px, 92vw); text-align: center; color: #e2dccf; font-size: 13px; line-height: 1.45; background: #000c; padding: 5px 14px; margin: 0; }
+  .hoverline { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); z-index: 6; width: max-content; max-width: min(900px, 92vw); text-align: center; color: #e2dccf; font-size: 13px; line-height: 1.45; background: #000; padding: 5px 14px; margin: 0; }
   /* --in draws the constellations in one after another */
   /* the names wobble through the live filter only while the camera stands still; while it tilts, it would be redrawn every frame */
   .name.still { filter: url(#wobble); }

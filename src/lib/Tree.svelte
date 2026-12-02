@@ -235,9 +235,8 @@
   .stack i { display: block; width: 100%; }
   .m { font: 11px var(--mono); color: var(--ink); }
   .year button.on .m { color: #f3c46b; }
-  /* the caption reads like a film subtitle: a solid black bar with plain sans-serif text */
-  .cap { position: absolute; left: 50%; bottom: 12px; translate: -50% 0; width: max-content; max-width: min(760px, 92vw); margin: 0; text-align: center;
-    font: 15px/1.3 'Helvetica Neue', Helvetica, Arial, sans-serif; color: #fff; background: #000; padding: 4px 12px; }
+  .cap { position: absolute; left: 50%; bottom: 12px; translate: -50% 0; width: min(760px, 92vw); margin: 0; text-align: center;
+    font-size: 12px; color: var(--ink); background: #000; padding: 6px 12px; border-radius: 3px; }
 
   /* what falls from the sky / the tree */
   .fall { position: absolute; inset: 0; pointer-events: none; }

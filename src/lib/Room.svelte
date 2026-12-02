@@ -242,7 +242,7 @@
       radial-gradient(ellipse 50% 35% at 25% 15%, #ffffff35, transparent 70%); }
   .lipstick { position: absolute; inset: 9% 7%; width: 86%; height: 82%; z-index: 3; pointer-events: none; will-change: transform; }   /* the smear filter is drawn once */
   @media (max-width: 700px) { .room { padding-bottom: 86px !important; } }
-  .hoverline { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); z-index: 6; width: max-content; max-width: min(900px, 92vw); text-align: center; color: #e2dccf; font-size: 13px; line-height: 1.45; background: #000c; padding: 5px 14px; margin: 0; }
+  .hoverline { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); z-index: 6; width: max-content; max-width: min(900px, 92vw); text-align: center; color: #e2dccf; font-size: 13px; line-height: 1.45; background: #000; padding: 5px 14px; margin: 0; }
   .depth { position: absolute; inset: 0; transition: transform 0.4s ease-out; }
   .set { position: absolute; inset: 0; background: center bottom / cover no-repeat; }
   .dim { position: absolute; inset: 0; background: #000; z-index: 2; pointer-events: none; }

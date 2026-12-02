@@ -246,6 +246,6 @@
   .chips button { background: none; border: 1px solid #3a3230; color: var(--ink); padding: 4px 9px; cursor: pointer; font-size: 13px; border-radius: 3px; }
   .chips button.on { border-color: #f2a0b8; background: #2a1c1f; color: #f6e7c8; }
   .chips em { font-style: normal; color: #b5ad9f; font-size: 12px; }
-  .cap { margin: 0; text-align: center; font-size: 13px; color: var(--ink); background: #000c; padding: 5px 12px; border-radius: 3px; justify-self: center; }
+  .cap { margin: 0; text-align: center; font-size: 13px; color: var(--ink); background: #000; padding: 5px 12px; border-radius: 3px; justify-self: center; }
   @media (max-width: 700px) { header p { display: none; } header { padding: 8px 12px; } .ticket { top: 116px; left: 4vw; right: 4vw; width: auto; } .bar { gap: 6px 10px; padding: 6px 8px; } .chips button { padding: 3px 6px; } }
 </style>

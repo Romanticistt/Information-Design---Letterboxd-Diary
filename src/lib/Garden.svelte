@@ -188,5 +188,5 @@
   @media (prefers-reduced-motion: no-preference) { .bloom { animation: breathe 3.5s ease-in-out infinite alternate; } }
   @keyframes breathe { from { opacity: 0.8; } to { opacity: 1; } }
   .year { fill: #3b3a33; font: 11px var(--mono); }
-  .hoverline { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); z-index: 6; width: max-content; max-width: min(900px, 92vw); text-align: center; color: #e2dccf; font-size: 13px; line-height: 1.45; background: #000c; padding: 5px 14px; margin: 0; }
+  .hoverline { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); z-index: 6; width: max-content; max-width: min(900px, 92vw); text-align: center; color: #e2dccf; font-size: 13px; line-height: 1.45; background: #000; padding: 5px 14px; margin: 0; }
 </style>

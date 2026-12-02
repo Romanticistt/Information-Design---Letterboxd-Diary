@@ -164,7 +164,7 @@
   .read { margin-top: 8px; background: none; border: 0; padding: 0; color: #26221b; cursor: pointer; font-size: 13px; text-decoration: underline; text-underline-offset: 3px; }
   .x { position: absolute; top: 12px; right: 12px; background: none; border: 1px solid #b9b08f; color: #26221b; font-size: 11px; padding: 3px 8px; cursor: pointer; }
   @media (max-width: 700px) { .card { right: 4vw; left: 4vw; width: auto; } }
-  .hoverline { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); z-index: 6; width: max-content; max-width: min(900px, 92vw); text-align: center; color: #e2dccf; font-size: 13px; line-height: 1.45; background: #000c; padding: 5px 14px; margin: 0; }
+  .hoverline { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); z-index: 6; width: max-content; max-width: min(900px, 92vw); text-align: center; color: #e2dccf; font-size: 13px; line-height: 1.45; background: #000; padding: 5px 14px; margin: 0; }
   @media (prefers-reduced-motion: no-preference) { .ripple { animation: ripple 3s ease-in-out infinite alternate; } }
   @keyframes ripple { from { transform: translateX(-8px); opacity: 0.15; } to { transform: translateX(8px); opacity: 0.35; } }
 </style>
