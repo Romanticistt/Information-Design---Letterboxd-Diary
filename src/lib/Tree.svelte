@@ -98,6 +98,8 @@
   const hanging = $derived(byMonth[m].map((f, i) => ({ f, ...hooks[i % hooks.length] })))
   const glow = f => f.r == null ? 0 : (f.r / 5) ** 1.3
   let hover = $state(null)
+  // the text plate can be closed so it doesn't cover the films on the branches
+  let textOpen = $state(true)
   const caption = $derived(
     hover ? `${hover.t} (${hover.y}) · ${stars(hover.r)} · ${fmtDate(hover.d)} · ${roomOf[hover.g]?.name}`
     : narrow ? 'Tap a month to change the season, a poster for the film.' : `Click a month to change the season. The frame colour is the film's room, the brightness their rating.`)
@@ -166,11 +168,16 @@
     </g>
   </svg>
 
+  {#if textOpen}
   <header>
+    <button class="close" onclick={() => textOpen = false} aria-label="Close the text">×</button>
     <h2>The tree in the garden</h2>
     <p>It keeps their calendar. Each month, the films they logged in it {sel.year === 'all' ? 'across all four years' : `in ${sel.year}`} hang from its branches.</p>
     <p class="finding">{sel.year === 'all' ? '' : `${sel.year}: `}Horror owns {horror} of {12 - empty} months{empty ? ` (${empty} without films)` : ''}.{others.length ? ' ' + others.map(([o, i]) => o.length > 1 ? `${MONTHS[i]} is a tie between ${names(o)}` : `${MONTHS[i]} goes to ${names(o)}`).join('; ') + '.' : ''}</p>
   </header>
+  {:else}
+  <button class="reopen" onclick={() => textOpen = true}>About the tree ▸</button>
+  {/if}
 
   <div class="month-label" aria-live="polite">
     <strong>{MONTHS[m]}</strong>
@@ -212,6 +219,9 @@
   h2 { font-family: var(--serif) !important; font-size-adjust: none; line-height: 1.05 !important; font-weight: 400; font-size: clamp(28px, 3.4vw, 44px); margin: 0; color: var(--ink); }
   header p { margin: 8px 0 0; color: var(--mute); font-size: 13px; line-height: 1.5; }
   header p.finding { color: var(--ink); }
+  header .close { position: absolute; top: 4px; right: 8px; background: none; border: 0; color: var(--mute); font-size: 20px; line-height: 1; cursor: pointer; padding: 4px; }
+  header .close:hover, header .close:focus-visible { color: var(--ink); }
+  .reopen { position: absolute; top: 76px; left: max(4vw, 16px); z-index: 2; background: #0b1226e0; color: var(--ink); border: 0; border-radius: 4px; padding: 6px 12px; font: 12px var(--mono); cursor: pointer; }
   .month-label { position: absolute; top: 76px; right: max(4vw, 16px); text-align: right; text-shadow: 0 1px 8px #000; }
   .month-label strong { display: block; font-family: var(--serif); font-weight: 400; font-size: clamp(36px, 5vw, 64px); color: var(--ink); line-height: 1; }
   .month-label span { color: var(--mute); font-size: 13px; }
