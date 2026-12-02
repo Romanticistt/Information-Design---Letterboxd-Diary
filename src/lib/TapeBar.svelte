@@ -3,7 +3,8 @@
   import { sel, YEARS } from './year.svelte.js'
   import { tape, seek, timecode, modeFor } from './tape.svelte.js'
   import Sound from './Sound.svelte'
-  let { y = 0, vh = 800, chapters = [], chapterId = 'road' } = $props()
+  // soundAct: set by the end credits, so the calm starts on the director's card rather than at the chapter's start
+  let { y = 0, vh = 800, chapters = [], chapterId = 'road', soundAct = null } = $props()
 
   let docH = $state(1), tapeMode = $state('play'), lastY = 0, idle
   $effect(() => {
@@ -17,7 +18,7 @@
 
   // which act of the walk is playing, for the soundtrack
   const ACT = { road: 'road', pile: 'road', pool: 'outside', sky: 'outside', tree: 'outside', garden: 'outside', credits: 'credits', closet: 'credits' }
-  const act = $derived(ACT[chapterId] ?? 'house')
+  const act = $derived(soundAct ?? ACT[chapterId] ?? 'house')
   let menu = $state(false)
   const chapter = $derived(chapters.find(c => c.id === chapterId) ?? { n: '01', name: 'The road' })
   let chapterList = $state()

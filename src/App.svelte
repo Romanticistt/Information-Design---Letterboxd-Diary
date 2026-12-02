@@ -138,7 +138,7 @@
 <Filters />
 <svelte:window bind:scrollY={y} bind:innerHeight={vh} bind:innerWidth={vw} onpointermove={look} />
 
-<TapeBar {y} {vh} chapters={CHAPTERS} {chapterId} />
+<TapeBar {y} {vh} chapters={CHAPTERS} {chapterId} soundAct={creditsOn && pC >= CREDITS.director[0] ? 'credits' : null} />
 
 <section class="scene" style:height="{HEIGHT.road}vh" bind:this={els.road}>
   <div class="stage grain notex"><Road p={prog('road')} /></div>

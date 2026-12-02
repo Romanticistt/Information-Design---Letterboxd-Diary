@@ -21,6 +21,51 @@
     outside: [0.40, 0.12, 0.60, 900, 55],
     credits: [0.70, 0.22, 0.10, 260, 41],
   }
+  // the calm (credits): a slow minor-key pad and sparse piano-like notes through a soft echo, in the spirit of
+  // Silent Hill 2's quiet themes. Generated here, so nothing is copied from the game's soundtrack.
+  let calm = null, calmOn = false
+  const midi = m => 440 * 2 ** ((m - 69) / 12)
+  function makeCalm() {
+    const master = ctx.createGain(); master.gain.value = 0; master.connect(ctx.destination)
+    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1500; lp.connect(master)
+    const echo = ctx.createDelay(2); echo.delayTime.value = 0.46
+    const fb = ctx.createGain(); fb.gain.value = 0.42
+    echo.connect(fb).connect(echo); echo.connect(lp)
+    const chords = [[45, 52, 57], [41, 48, 53], [48, 55, 60], [43, 50, 55]]  // Am, F, C, G
+    const pad = (ms, at) => {
+      const now = ctx.currentTime
+      for (const m of ms) {
+        const o = ctx.createOscillator(), g = ctx.createGain()
+        o.type = 'triangle'; o.frequency.value = midi(m); o.detune.value = (Math.random() - 0.5) * 9
+        g.gain.setValueAtTime(0, now); g.gain.linearRampToValueAtTime(0.035, now + 3.5); g.gain.linearRampToValueAtTime(0, now + 8)
+        o.connect(g).connect(lp); o.connect(g).connect(echo)
+        o.start(now); o.stop(now + 8.1)
+      }
+    }
+    const note = () => {
+      const now = ctx.currentTime
+      const m = [69, 72, 74, 76, 79][Math.floor(Math.random() * 5)] + (Math.random() < 0.25 ? 12 : 0)
+      const o = ctx.createOscillator(), g = ctx.createGain()
+      o.type = 'sine'; o.frequency.value = midi(m)
+      g.gain.setValueAtTime(0, now); g.gain.linearRampToValueAtTime(0.11, now + 0.015); g.gain.exponentialRampToValueAtTime(0.001, now + 4)
+      o.connect(g); g.connect(lp); g.connect(echo)
+      o.start(now); o.stop(now + 4.1)
+    }
+    let step = 0
+    setInterval(() => { if (calmOn) { pad(chords[step++ % chords.length]); } }, 8000)
+    setInterval(() => { if (calmOn && Math.random() < 0.6) note() }, 2600)
+    if (calmOn) pad(chords[0])
+    calm = { master }
+  }
+  // the credits switch the drone for the calm; every other act brings the drone back
+  function mix(a, t = 2.5) {
+    const isCalm = a === 'credits'
+    calmOn = isCalm && on
+    const now = ctx.currentTime
+    if (drone) drone.master.gain.setTargetAtTime(isCalm ? 0 : 0.5, now, t)
+    if (calm) calm.master.gain.setTargetAtTime(isCalm ? 0.9 : 0, now, t)
+  }
+
   let drone = null
   function brown(sec) {
     const b = ctx.createBuffer(1, ctx.sampleRate * sec, ctx.sampleRate), d = b.getChannelData(0)
@@ -63,8 +108,10 @@
     ctx.resume()
     if (!Object.keys(TRACKS).length) {
       if (!drone) makeDrone()
+      if (!calm) makeCalm()
       tune(act, 0.1)
       drone.master.gain.cancelScheduledValues(ctx.currentTime); drone.master.gain.setTargetAtTime(0.5, ctx.currentTime, 1.2)
+      mix(act, 0.1)
       return
     }
     for (const a of ['road', 'house', 'outside', 'credits']) {
@@ -83,6 +130,8 @@
     else {
       for (const p of new Set(Object.values(players))) { p.pause(); p.volume = 0 }
       if (drone) drone.master.gain.setTargetAtTime(0, ctx.currentTime, 0.3)
+      calmOn = false
+      if (calm) calm.master.gain.setTargetAtTime(0, ctx.currentTime, 0.3)
     }
     stopWhirr()
   }
@@ -92,7 +141,7 @@
   $effect(() => {
     const a = act
     if (!on) return
-    if (drone) { tune(a); return }
+    if (drone) { tune(a); mix(a); return }
     clearInterval(fade)
     const target = players[a]
     if (target && target.paused) target.play().catch(() => {})
