@@ -17,7 +17,7 @@
   const now = $derived(tc(y))
 
   // which act of the walk is playing, for the soundtrack
-  const ACT = { road: 'road', pile: 'road', pool: 'outside', sky: 'outside', tree: 'outside', garden: 'outside', credits: 'credits', closet: 'credits' }
+  const ACT = { road: 'road', pile: 'house', pool: 'outside', sky: 'outside', tree: 'outside', garden: 'outside', credits: 'credits', closet: 'credits' }
   const act = $derived(soundAct ?? ACT[chapterId] ?? 'house')
   let menu = $state(false)
   const chapter = $derived(chapters.find(c => c.id === chapterId) ?? { n: '01', name: 'The road' })

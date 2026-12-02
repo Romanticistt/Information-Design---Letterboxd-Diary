@@ -17,7 +17,7 @@
   // wind (noise through a band-pass whose pitch and level drift). One master gain fades it in and out.
   const TUNE = {        // per act: [rumble, hum, wind, wind pitch, hum pitch]
     road:    [0.55, 0.10, 0.55, 520, 55],
-    house:   [0.65, 0.40, 0.15, 340, 50],
+    house:   [0.12, 0.85, 0.03, 340, 50],   // the engine is gone: a thin, eerie hum with almost no rumble or wind
     outside: [0.40, 0.12, 0.60, 900, 55],
     credits: [0.70, 0.22, 0.10, 260, 41],
   }
@@ -27,7 +27,7 @@
   const midi = m => 440 * 2 ** ((m - 69) / 12)
   function makeCalm() {
     const master = ctx.createGain(); master.gain.value = 0; master.connect(ctx.destination)
-    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1500; lp.connect(master)
+    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 800; lp.connect(master)
     const echo = ctx.createDelay(2); echo.delayTime.value = 0.46
     const fb = ctx.createGain(); fb.gain.value = 0.42
     echo.connect(fb).connect(echo); echo.connect(lp)
@@ -44,7 +44,8 @@
     }
     const note = () => {
       const now = ctx.currentTime
-      const m = [69, 72, 74, 76, 79][Math.floor(Math.random() * 5)] + (Math.random() < 0.25 ? 12 : 0)
+      // A3 to G4: the low register of the minor pentatonic, so the notes sit low and dark
+      const m = [57, 60, 62, 64, 67][Math.floor(Math.random() * 5)] - (Math.random() < 0.3 ? 12 : 0)
       const o = ctx.createOscillator(), g = ctx.createGain()
       o.type = 'sine'; o.frequency.value = midi(m)
       g.gain.setValueAtTime(0, now); g.gain.linearRampToValueAtTime(0.11, now + 0.015); g.gain.exponentialRampToValueAtTime(0.001, now + 4)
