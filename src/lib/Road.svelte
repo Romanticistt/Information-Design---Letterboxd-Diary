@@ -1,7 +1,7 @@
 <script>
   import roadArt from '../art/road.webp'
   // Night road, centre line rushing at you. p = 0..1 scroll progress through the scene.
-  import { clamp, films } from './rooms.js'
+  import { clamp, films, rand } from './rooms.js'
   import Credit from './Credit.svelte'
   let { p = 0 } = $props()
   const cx = 500, hy = 250, F = 340          // vanishing point and focal scale
@@ -30,12 +30,15 @@
   })
   const LEN = $derived(1 + speed * 2.6)
   // dashes along the centre line, recycled as they pass you
+  // each dash is a little different, like paint put on by hand and worn by the road: its width, its skew, its length
+  // and its brightness are fixed per dash (by its index), and a few are missing altogether
   const dashes = $derived.by(() => {
     const out = []
     for (let k = 0; k < N; k++) {
       let d = ((k * GAP - travel) % (N * GAP) + N * GAP) % (N * GAP) + 0.35
-      const d2 = d + LEN
-      out.push({ d, d2 })
+      const d2 = d + LEN * (0.8 + rand(k + 91) * 0.4)
+      out.push({ d, d2, w: 0.026 + rand(k + 11) * 0.02, skL: (rand(k + 23) - 0.5) * 0.014, skR: (rand(k + 37) - 0.5) * 0.014,
+        a: 0.55 + rand(k + 51) * 0.45, gone: rand(k + 77) < 0.12 })
     }
     return out
   })
@@ -57,8 +60,10 @@
     </g>
     <!-- the yellow centre line -->
     {#each dashes as s}
-      <polygon points="{X(-0.035, s.d)},{Y(s.d)} {X(0.035, s.d)},{Y(s.d)} {X(0.035, s.d2)},{Y(s.d2)} {X(-0.035, s.d2)},{Y(s.d2)}"
-        fill="#f2c230" opacity={Math.min(1, 9 / s.d)} />
+      {#if !s.gone}
+      <polygon points="{X(s.skL - s.w, s.d)},{Y(s.d)} {X(s.skR + s.w, s.d)},{Y(s.d)} {X(s.skR + s.w * 0.9, s.d2)},{Y(s.d2)} {X(s.skL - s.w * 0.9, s.d2)},{Y(s.d2)}"
+        fill="#f2c230" opacity={Math.min(1, 9 / s.d) * s.a} />
+      {/if}
     {/each}
   </svg>
   <div class="vignette"></div>
