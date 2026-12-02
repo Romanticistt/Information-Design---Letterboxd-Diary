@@ -14,6 +14,7 @@ export const STOPS = [
   ].map(s => ({ ...s, where: FLOORS[fl] }))),
   ...[['pool', 'Pool', '#7fd0e6'], ['sky', 'Sky', '#f3e6a8'], ['tree', 'Tree', '#e9a86b'], ['garden', 'Garden', '#a9c79f']].map(([id, name, lamp]) => ({ id, name, lamp, where: 'Outside' })),
   { id: 'credits', name: 'End credits', where: 'Ending', lamp: '#f2a0b8' },
+  { id: 'closet', name: 'The closet', where: 'Lights on', lamp: '#f6e7a4' },
 ]
 
 // top(id): where a stop starts, in px of scroll (null if it isn't laid out)

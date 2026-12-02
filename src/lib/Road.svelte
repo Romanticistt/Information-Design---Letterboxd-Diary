@@ -64,9 +64,9 @@
   <div class="vignette"></div>
   <!-- one card at a time: each is gone before the next comes out of the dark -->
   <!-- the opening question, cut into title cards that come out of the dark like Lost Highway's credits -->
-  <Credit t={(p - 0.015) / 0.24}>Four years of a<br />Letterboxd diary</Credit>
-  <Credit t={(p - 0.26) / 0.24}>{films.length} entries,<br />filed room by room</Credit>
-  <Credit t={(p - 0.505) / 0.275}>What do they say about<br />the person keeping it?</Credit>
+  <Credit t={(p - 0.015) / 0.24} >Four years of a<br />Letterboxd diary</Credit>
+  <Credit t={(p - 0.26) / 0.24} >{films.length} entries,<br />filed room by room</Credit>
+  <Credit t={(p - 0.505) / 0.275} >What do they say about<br />the person keeping it?</Credit>
   <p class="hint" style:opacity={1 - clamp(p * 6)}>Scroll to drive</p>
   <div class="fade" style:opacity={arrive}></div>
 </div>

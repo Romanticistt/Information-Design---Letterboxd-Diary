@@ -19,7 +19,7 @@ with sync_playwright() as p:
         pg.goto(PAGE); pg.wait_for_timeout(800)
         pg.click('.display'); pg.wait_for_timeout(200)
         n = pg.locator('.floors li').count()
-        if n != 20: fails.append(f'{w}px: {n} chapters, expected 20')
+        if n != 21: fails.append(f'{w}px: {n} chapters, expected 21')
         pg.keyboard.press('Escape')
         for i in range(n):
             pg.click('.display'); pg.wait_for_timeout(150)

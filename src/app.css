@@ -19,6 +19,7 @@ LAYOUT: sticky full-screen scenes, one per scroll stretch, black cuts between th
   --serif: 'Gloock', Georgia, serif;
   --mono: 'Courier Prime', 'Courier New', monospace;
   --credit: 'Big Shoulders Display', 'Arial Narrow', sans-serif;
+  --highway: 'Highway House', 'Archivo Black', 'Arial Black', sans-serif;   /* the opening titles, as in Lost Highway */
   --script: 'Great Vibes', 'Snell Roundhand', cursive;
 }
 * { box-sizing: border-box; min-width: 0; }
@@ -50,9 +51,9 @@ button { font: inherit; color: inherit; }
 /* every card you open (review letter, pool card, postcard, cinema ticket) is a scrap of painted paper: the paper is its
    own layer behind the text, worked with the painted relief and torn by the rough brush filter, so its edges are
    never straight. The text on it stays crisp. */
-:is(.card, .letter, .ticket, .postcard) { background: transparent !important; isolation: isolate; box-shadow: none !important;
+:is(.card, .letter, .ticket, .postcard, .personcard) { background: transparent !important; isolation: isolate; box-shadow: none !important;
   filter: drop-shadow(0 18px 22px #000b); border-left-color: transparent !important; }
-:is(.card, .letter, .ticket, .postcard)::before { content: ''; position: absolute; inset: 3px; z-index: -1; pointer-events: none;
+:is(.card, .letter, .ticket, .postcard, .personcard)::before { content: ''; position: absolute; inset: 3px; z-index: -1; pointer-events: none;
   background: var(--tex) center / 420px, radial-gradient(ellipse at 30% 20%, #fbf6ea, #e6dcc6 70%, #d2c5a8); background-blend-mode: overlay;
   filter: url(#rough); }
 .letter { position: relative; }

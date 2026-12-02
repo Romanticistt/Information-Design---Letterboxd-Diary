@@ -72,3 +72,16 @@
   font-weight: 800;
   src: url(../node_modules/@fontsource/big-shoulders-display/files/big-shoulders-display-latin-800-normal.woff2) format('woff2');
 }
+/* the Lost Highway credits: a heavy, slightly condensed grotesque in yellow */
+/* archivo-black-latin-400-normal */
+@font-face {
+  font-family: 'Archivo Black';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url(../node_modules/@fontsource/archivo-black/files/archivo-black-latin-400-normal.woff2) format('woff2');
+}
+/* Highway House: the page's own title font for the opening credits, cut from Archivo Black (OFL) by
+   scripts/fonts/make_highway.py: narrower, taller, with hand-cut edges */
+@font-face { font-family: 'Highway House'; font-style: normal; font-display: swap; font-weight: 400;
+  src: url(./fonts/highway-house.woff2) format('woff2'); }

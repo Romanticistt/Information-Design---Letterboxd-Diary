@@ -26,6 +26,29 @@
   // what the data says about this room, against the rest of the house
   const finding = $derived(insight(room.id, yFilms(), sel.year !== 'all' && sel.year))
   const mirror = room.id === 'mirror'
+  // "AGAIN" written fast in lipstick: the letters are hand-shaped strokes (uneven size, leaning, the baseline climbing),
+  // drawn as a thick waxy pass that skips in places, a second offset pass, and thin bright streaks where the wax
+  // catches the light. Every point is nudged by a seeded jitter, so no line is ruled and nothing repeats exactly.
+  const LETTERS = [
+    [[[20, 150], [40, 92], [58, 34], [63, 26], [70, 40], [86, 96], [104, 152]], [[36, 104], [62, 96], [94, 99]]],                        // A
+    [[[214, 50], [200, 26], [168, 22], [140, 44], [128, 84], [136, 128], [164, 150], [198, 146], [218, 122], [220, 102], [188, 100]]],     // G
+    [[[250, 146], [270, 88], [290, 30], [297, 22], [304, 36], [320, 92], [338, 140]], [[264, 98], [292, 90], [326, 94]]],                  // A
+    [[[372, 28], [370, 70], [369, 110], [368, 142]]],                                                                                       // I
+    [[[408, 144], [410, 96], [416, 30], [418, 24], [438, 70], [462, 112], [484, 140], [488, 96], [492, 46], [496, 16]]],                   // N
+  ]
+  const rnd = (() => { let x = 7; return () => (x = (x * 16807) % 2147483647) / 2147483647 })()
+  const smoothPath = pts => { let d = `M${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)}`
+    for (let i = 0; i < pts.length - 1; i++) { const p0 = pts[i - 1] ?? pts[i], p1 = pts[i], p2 = pts[i + 1], p3 = pts[i + 2] ?? p2
+      d += ` C${(p1[0] + (p2[0] - p0[0]) / 6).toFixed(1)} ${(p1[1] + (p2[1] - p0[1]) / 6).toFixed(1)} ${(p2[0] - (p3[0] - p1[0]) / 6).toFixed(1)} ${(p2[1] - (p3[1] - p1[1]) / 6).toFixed(1)} ${p2[0].toFixed(1)} ${p2[1].toFixed(1)}` }
+    return d }
+  const jit = (pts, a, dx = 0, dy = 0) => pts.map(([x, y]) => [x + dx + (rnd() - 0.5) * a - (y - 85) * 0.08, y + dy + (rnd() - 0.5) * a - x * 0.035])
+  const strokes = (a, dx, dy) => LETTERS.flat().map(pts => smoothPath(jit(pts, a, dx, dy)))
+  const LIPSTICK = [
+    { c: '#9e0b24', w: 13, o: 0.82, dash: null, paths: strokes(5, 0, 0) },
+    { c: '#c8102e', w: 8, o: 0.75, dash: '60 4 22 3 90 6', paths: strokes(6, 1.5, -1) },
+    { c: '#e33350', w: 3.5, o: 0.5, dash: '30 9 14 12 40 7', paths: strokes(7, -1.5, -2.5) },
+    { c: '#ff8a9c', w: 1.2, o: 0.45, dash: '18 14 6 20', paths: strokes(4, -2.5, -3.5) },
+  ]
   let hover = $state(null)
   let wallsH = $state(0)
 
@@ -127,18 +150,11 @@
     {#if mirror}
       <!-- written straight on the glass in lipstick, over the films, like the mirror in Black Swan -->
       <svg class="lipstick" viewBox="0 0 520 170" aria-hidden="true">
-        <filter id="smear"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="4" /><feDisplacementMap in="SourceGraphic" scale="5" /></filter>
+        <filter id="smear"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="4" /><feDisplacementMap in="SourceGraphic" scale="4" /></filter>
         <g filter="url(#smear)" fill="none" stroke-linecap="round" stroke-linejoin="round">
-          {#each [['#c8102e', 9, 0], ['#e33350', 3, 1.6]] as [c, w, o]}
-            <g stroke={c} stroke-width={w} transform="translate({o} {-o})" opacity={o ? 0.55 : 0.88}>
-              <path d="M18 156 L58 22 L66 30 L104 158" /><path d="M38 102 Q66 96 92 98" />
-              <path d="M222 44 Q196 12 160 30 Q122 60 134 118 Q148 160 192 152 Q220 144 222 112 L222 98 L186 100" />
-              <path d="M252 158 L292 20 L300 30 L338 156" /><path d="M270 100 Q298 94 326 97" />
-              <path d="M378 24 Q374 90 372 156" />
-              <path d="M414 158 Q414 90 420 22 Q452 92 486 154 Q490 90 494 18" />
-            </g>
+          {#each LIPSTICK as pass}
+            {#each pass.paths as d}<path {d} stroke={pass.c} stroke-width={pass.w} opacity={pass.o} stroke-dasharray={pass.dash} />{/each}
           {/each}
-          <path d="M66 158 l1 10 M300 160 l0 7" stroke="#c8102e" stroke-width="4" opacity="0.7" />
         </g>
       </svg>
     {/if}

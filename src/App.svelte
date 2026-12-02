@@ -13,6 +13,7 @@
   import Filters from './lib/Filters.svelte'
   import TapeBar from './lib/TapeBar.svelte'
   import Intertitle from './lib/Intertitle.svelte'
+  import Closet from './lib/Closet.svelte'
   import { seek } from './lib/tape.svelte.js'
   import { roomPhase, CARD } from './lib/walk.js'
   import { chapters } from './lib/chapters.js'
@@ -77,9 +78,9 @@
   const OUTSTOP = { pool: STOP.pool, sky: STOP.sky, tree: STOP.tree, garden: STOP.garden }
   const CHAPTERS = $derived.by(() => {
     if (!off.calendar || !off.outro || !off.findings) return []
-    return chapters(id => id === 'road' ? 0 : id === 'pile' ? pileTop() : id === 'credits' ? off.findings[0] : OUTSTOP[id] ? at('outro', V(OUTSTOP[id])) : off[id] ? at(id, 0.75) : null)
+    return chapters(id => id === 'closet' ? (off.closet ? off.closet[0] : null) : id === 'road' ? 0 : id === 'pile' ? pileTop() : id === 'credits' ? off.findings[0] : OUTSTOP[id] ? at('outro', V(OUTSTOP[id])) : off[id] ? at(id, 0.75) : null)
   })
-  const chapterId = $derived(current ?? (off.findings && y >= off.findings[0] - vh * 0.5 ? 'credits' : off.tape && y >= pileTop() - vh * 0.3 ? 'pile' : 'road'))
+  const chapterId = $derived(current ?? (off.closet && y >= off.closet[0] - vh * 0.5 ? 'closet' : off.findings && y >= off.findings[0] - vh * 0.5 ? 'credits' : off.tape && y >= pileTop() - vh * 0.3 ? 'pile' : 'road'))
   const all = stats(films)
   const ease = t => t * t * (3 - 2 * t)
   // opening: the camera walks into the front door
@@ -230,7 +231,7 @@
     <!-- the camera is your head: the pool ahead, the sky above, the tree ahead again. Looking up and down turns
          the whole view around your eye (the pivot sits at the viewer, P px in front of the screen) -->
     <div class="head" style:transform="translateZ({P}px) rotateX({headAngle}deg) translateZ({-P}px)">
-      <div class="layer" style:transform={FACE.up} style:opacity={skyFace} style:pointer-events={skyO > 0.5 && tiltUp > 0.5 && tilt < 0.5 ? 'auto' : 'none'} style:visibility={skyO > 0 ? 'visible' : 'hidden'}><Sky p={skyP} /></div>
+      <div class="layer" style:transform={FACE.up} style:opacity={skyFace} style:pointer-events={skyO > 0.5 && tiltUp > 0.5 && tilt < 0.5 ? 'auto' : 'none'} style:visibility={skyO > 0 ? 'visible' : 'hidden'}><Sky p={skyP} onopen={f => open = f} moving={(tiltUp > 0 && tiltUp < 1) || (tilt > 0 && tilt < 1)} /></div>
       <div class="layer" style:opacity={poolO * frontFace} style:pointer-events={poolO > 0.5 && tiltUp < 0.5 ? 'auto' : 'none'} style:visibility={poolO > 0 && tiltUp < 1 ? 'visible' : 'hidden'}><Pool p={poolP} onopen={f => open = f} /></div>
       <div class="layer" style:opacity={treeO * frontFace} style:pointer-events={treeO > 0.5 ? 'auto' : 'none'} style:visibility={treeO > 0 ? 'visible' : 'hidden'}><Tree active={treeO > 0.5} {vw} onopen={f => open = f} /></div>
     </div>
@@ -274,6 +275,8 @@
     </div>
   </div>
 </section>
+<!-- after the question the lights come on: every film in the house, searchable -->
+<div bind:this={els.closet} id="closet"><Closet onopen={f => open = f} /></div>
 <footer>A house of genres · built from a personal Letterboxd export · November 2026</footer>
 
 <Letter film={open} onclose={() => open = null} />
