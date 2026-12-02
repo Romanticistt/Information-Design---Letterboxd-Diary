@@ -12,6 +12,9 @@
 
   const W = 1000, H = 600, N = 12
   const people = sky.people.slice(0, N)
+  // the women in the sky are labelled actress; everyone else in the cast is an actor
+  const ACTRESSES = new Set(['Nicole Kidman', 'Mia Goth', 'Anya Taylor-Joy', 'Florence Pugh'])
+  const roleName = c => c.role === 'd' ? 'Director' : ACTRESSES.has(c.name) ? 'Actress' : 'Actor'
   const bySl = Object.fromEntries(sky.nodes.map(n => [n.sl, n]))
   // hand-placed centres so the constellations spread over the sky without overlapping
   // every constellation (centre plus its ring of posters, about 70 units around it) stays inside the frame
@@ -185,7 +188,7 @@
   {#if card}
     {@const k = card}
     <aside class="personcard" aria-label="{k.c.name}">
-      <div class="whohead"><span>{k.c.role === 'd' ? 'Director' : 'Actor'}</span><button onclick={() => pick(k.c.i)} aria-label="Close {k.c.name}">close</button></div>
+      <div class="whohead"><span>{roleName(k.c)}</span><button onclick={() => pick(k.c.i)} aria-label="Close {k.c.name}">close</button></div>
       <h3>{k.c.name}</h3>
       <p class="facts">{k.fs.length} of their films in the diary{k.avg != null ? `, rated ${k.avg.toFixed(1)}★ on average (${(k.avg - k.house >= 0 ? '+' : '−') + Math.abs(k.avg - k.house).toFixed(1)} against the house)` : ''}.{k.rewatched ? ` ${k.rewatched} watched more than once.` : ''} First seen {fmtDate(k.first)}, last {fmtDate(k.last)}.</p>
       <!-- the torn paper is a layer behind the card (app.css), so the card itself does not scroll: the lists do -->
@@ -211,7 +214,7 @@
 </div>
 
 <!-- the scene as a table, for screen readers -->
-<DataTable hidden caption="The {N} directors and actors in the most of their films" cols={['Person', 'Role', 'Films']} rows={centres.map(c => [c.name, c.role === 'd' ? 'director' : 'actor', countOf(c)])} />
+<DataTable hidden caption="The {N} directors and actors in the most of their films" cols={['Person', 'Role', 'Films']} rows={centres.map(c => [c.name, c.role === 'd' ? 'director' : ACTRESSES.has(c.name) ? 'actress' : 'actor', countOf(c)])} />
 
 <style>
   .sky { position: absolute; inset: 0; background: #04050c; display: flex; flex-direction: column; padding: 56px 0 60px; }
