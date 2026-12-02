@@ -72,7 +72,7 @@
   .shop { position: absolute; inset: 0; background: radial-gradient(ellipse 60% 50% at 50% 0%, #f0c98a2a, transparent 70%), var(--tex) center / cover, #2a2118; background-blend-mode: normal, overlay; display: flex; flex-direction: column; align-items: center; padding: 70px 16px 60px; }
   header { align-self: flex-start; max-width: 30em; margin-left: max(4vw, 0px); text-shadow: 0 1px 8px #000; }
   /* a room's name: upright serif, like the other rooms */
-  h2 { font-family: var(--serif) !important; font-size-adjust: none; line-height: 1.05 !important; font-weight: 400; font-size: clamp(26px, 3.2vw, 40px); margin: 0; color: var(--ink); }
+  h2 { font-family: var(--script) !important; font-size-adjust: 0.46; line-height: 1.2 !important; font-weight: 400; font-size: clamp(26px, 3.2vw, 40px); margin: 0; color: var(--ink); }
   header p { color: var(--mute); font-size: 12px; line-height: 1.5; margin: 6px 0 0; }
   /* the workshop wall: board-formed concrete around the pegboard */
   .shed { position: relative; margin-top: 14px; width: min(940px, 96vw); flex: 1; min-height: 0; display: flex; flex-direction: column;

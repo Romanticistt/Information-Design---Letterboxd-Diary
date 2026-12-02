@@ -177,7 +177,7 @@
     background: radial-gradient(ellipse 60% 45% at 50% 0%, color-mix(in srgb, var(--lamp) 14%, transparent), transparent 70%); }
   header { position: relative; z-index: 1; display: flex; justify-content: space-between; align-items: end; gap: 24px; flex-wrap: wrap; max-width: 1240px; width: 100%; margin: 0 auto; }
   /* room names stay in the serif; the handwritten script is kept for the scene lines ("Behind the house, the pool.") */
-  h2 { font-size: clamp(40px, 6vw, 64px); color: var(--lamp); font-family: var(--serif) !important; font-size-adjust: none; line-height: 1.05 !important; }
+  h2 { font-size: clamp(40px, 6vw, 64px); color: var(--lamp); font-family: var(--script) !important; font-size-adjust: 0.46; line-height: 1.2 !important; }
   header { text-shadow: 0 1px 2px #000, 0 0 12px #000c; }
   .genre { margin: 6px 0 0; color: var(--mute); font-size: 13px; max-width: 46ch; }
   dl { display: flex; gap: 26px; margin: 0; flex-wrap: wrap; }

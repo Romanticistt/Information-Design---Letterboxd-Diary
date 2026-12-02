@@ -216,7 +216,7 @@
 
   /* the text sits on a dark plate so the branches and hanging films behind it don't run through the words */
   header { position: absolute; top: 76px; left: max(4vw, 16px); max-width: 26em; z-index: 2; background: #0b1226e0; padding: 14px 18px 16px; border-radius: 4px; box-shadow: 0 10px 30px -10px #000c; }
-  h2 { font-family: var(--serif) !important; font-size-adjust: none; line-height: 1.05 !important; font-weight: 400; font-size: clamp(28px, 3.4vw, 44px); margin: 0; color: var(--ink); }
+  h2 { font-family: var(--script) !important; font-size-adjust: 0.46; line-height: 1.2 !important; font-weight: 400; font-size: clamp(28px, 3.4vw, 44px); margin: 0; color: var(--ink); }
   header p { margin: 8px 0 0; color: var(--mute); font-size: 13px; line-height: 1.5; }
   header p.finding { color: var(--ink); }
   header .close { position: absolute; top: 4px; right: 8px; background: none; border: 0; color: var(--mute); font-size: 20px; line-height: 1; cursor: pointer; padding: 4px; }

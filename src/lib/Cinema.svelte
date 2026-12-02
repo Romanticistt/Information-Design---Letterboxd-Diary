@@ -222,7 +222,7 @@
   @keyframes flick { 50% { opacity: 0.03; } }
   header { position: absolute; top: 72px; left: max(4vw, 16px); max-width: 27em; background: #0d0b0bdd; padding: 12px 16px 14px; border-radius: 4px; }
   /* a room's name: upright serif, like the other rooms */
-  h2 { font-family: var(--serif) !important; font-size-adjust: none; line-height: 1.05 !important; font-weight: 400; font-size: clamp(26px, 3.2vw, 40px); margin: 0; color: var(--ink); }
+  h2 { font-family: var(--script) !important; font-size-adjust: 0.46; line-height: 1.2 !important; font-weight: 400; font-size: clamp(26px, 3.2vw, 40px); margin: 0; color: var(--ink); }
   header p { color: #cfc8bb; font-size: 13px; line-height: 1.5; margin: 6px 0 0; }
   .ticket { position: absolute; top: 72px; right: max(4vw, 16px); width: min(300px, 44vw); background: var(--paper); color: #26221b; padding: 10px 14px;
     display: grid; gap: 2px; rotate: 1.5deg; box-shadow: 0 16px 30px -12px #000; border-left: 4px dashed #b9b08f; }
