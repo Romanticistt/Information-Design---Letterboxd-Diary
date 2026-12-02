@@ -153,7 +153,7 @@
     repeating-linear-gradient(90deg, transparent 0 calc(12.5% - 1px), #00000030 calc(12.5% - 1px) 12.5%),
     linear-gradient(#6e6961, #5d5952 60%, #4a4640); }
   .text { position: absolute; top: 64px; left: max(4vw, 16px); max-width: 320px; pointer-events: none; }
-  .title { font-family: var(--serif); font-size: 32px; margin: 0 0 6px; }
+  .title { font-family: var(--script); font-size-adjust: 0.46; font-size: 44px; line-height: 1.2; margin: 0 0 6px; }
   .sub { color: var(--mute); font-size: 12px; margin: 0; }
   svg { flex: 1; width: 100%; min-height: 0; display: block; }
   .lm { opacity: 0; transition: opacity 0.5s; cursor: pointer; outline: none; }

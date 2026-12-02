@@ -216,7 +216,7 @@
 <style>
   .sky { position: absolute; inset: 0; background: #04050c; display: flex; flex-direction: column; padding: 56px 0 60px; }
   .text { padding: 8px max(4vw, 16px) 0; display: flex; gap: 18px; align-items: baseline; flex-wrap: wrap; }
-  .title { font-family: var(--serif); font-size: 28px; margin: 0; }
+  .title { font-family: var(--script); font-size-adjust: 0.46; font-size: 40px; line-height: 1.2; margin: 0; }
   .sub { color: var(--mute); font-size: 12px; margin: 0; max-width: 70ch; }
   svg { flex: 1; width: 100%; min-height: 0; display: block; }
   .hoverline { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); z-index: 6; width: max-content; max-width: min(900px, 92vw); text-align: center; color: #e2dccf; font-size: 13px; line-height: 1.45; background: #000c; padding: 5px 14px; margin: 0; }
