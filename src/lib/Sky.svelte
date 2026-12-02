@@ -130,7 +130,7 @@
 <div class="sky">
   <div class="text">
     <p class="title">Above the pool</p>
-    <p class="sub">Each constellation is a person: the big star is the director or actor, the small stars around it are the films of theirs in the diary. Stars between two constellations are films they share. Hover any name or star. Click a name to see their films and how they are tied to the others; click a star to open the film.</p>
+    <p class="sub">Each constellation is a person: the big star is the director or actor/actress, the small stars around it are the films of theirs in the diary. Stars between two constellations are films they share. Hover any name or star. Click a name to see their films and how they are tied to the others; click a star to open the film.</p>
   </div>
   <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" onmouseleave={leaveSky}
        aria-label="Constellations of their films, one for each of the {N} directors and actors who appear in the most of them.">
