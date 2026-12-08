@@ -13,7 +13,10 @@ export const HEIGHT = {
   balcony: 300,    // the view from the balcony
   credits: 340,    // director's credit and the one-line answer; overlaps the end of the garden by one screen
 }
-export const roomHeight = films => Math.round(Math.min(380, Math.max(260, 170 + films * 2.6)))
+// a room is short now: its black card (the finding, with the guess before it) and one screen of walking past the wall.
+// Every room is the same length, so the walk does not grow with the number of films in a room.
+export const ROOM = { card: 60, walk: 100 }
+export const roomSection = () => ROOM.card + ROOM.walk + 100   // vh: the card, the walk, and one screen to end on
 
 // the outside walk, from leaving the balcony to the end of the garden
 export const OUT = 1580

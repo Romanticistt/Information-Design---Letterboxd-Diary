@@ -130,6 +130,20 @@ export function insight(id, all, yearMode, member = oneRoom) {
     note: `95% range ${(c.lo - houseAvg >= 0 ? '+' : '−') + Math.abs(c.lo - houseAvg).toFixed(1)} to ${(c.hi - houseAvg >= 0 ? '+' : '−') + Math.abs(c.hi - houseAvg).toFixed(1)} against the house · ${films(R.length)} rated` }
 }
 
+// the guess before a room's finding: higher or lower than the rest of the diary, computed from the same films as the
+// finding. Only asked when the gap is clear (0.2 stars or more) and both sides have at least 4 rated films; otherwise null,
+// and the room just shows its finding. `truth` is the answer, `reveal` is what the page says after the guess.
+export function guessFor(id, all) {
+  const inRoom = f => id === 'mirror' ? f.rw : f.g === id
+  const L = all.filter(f => inRoom(f) && f.r != null), rest = all.filter(f => !inRoom(f) && f.r != null)
+  if (L.length < 4 || rest.length < 4) return null
+  const a = mean(L.map(f => f.r)), b = mean(rest.map(f => f.r)), d = a - b
+  if (Math.abs(d) < 0.2) return null
+  const small = L.length < SMALL
+  return { q: 'Do they rate this room higher or lower than the rest of the diary?', truth: d > 0 ? 'higher' : 'lower',
+    reveal: `Here they average ${a.toFixed(1)} stars; everywhere else, ${b.toFixed(1)}.${small ? ' Few films, so a hint, not a pattern.' : ''}` }
+}
+
 // does each room's finding survive a different way of sorting films into rooms? `holds` compares the direction of the
 // claim (up or down, above or below the house) and any superlative the room makes, not the exact number; a claim that
 // keeps its direction but loses more than half its size is 'weaker'

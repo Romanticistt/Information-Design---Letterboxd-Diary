@@ -6,7 +6,8 @@
   // each room's set is painted (scripts/paint/bake_rooms.py); the posters hang live in front of it
   const ART = import.meta.glob('../art/room_*.webp', { eager: true, import: 'default' })
   const art = id => ART[`../art/room_${id}.webp`]
-  import { ROOMS, stats, stars, fmtDate, rand, clamp, company, insight } from './rooms.js'
+  import { ROOMS, stats, stars, fmtDate, rand, clamp, company, insight, guessFor } from './rooms.js'
+  import { isSeen } from './seen.svelte.js'
   import { sel, yFilms, yFilmsIn, yearNote } from './year.svelte.js'
   let { room, p = 0, card = 1, vw = 1200, vh = 800, index = 0, mx = 0, my = 0, stairs = 'flat', onopen } = $props()
 
@@ -25,6 +26,9 @@
   })
   // what the data says about this room, against the rest of the house
   const finding = $derived(insight(room.id, yFilms(), sel.year !== 'all' && sel.year))
+  // the guess before the finding: higher or lower than the rest of the diary (null when the gap is too small to ask)
+  const guess = $derived(guessFor(room.id, yFilms()))
+  let answer = $state(null)
   const mirror = room.id === 'mirror'
   // "AGAIN" written fast in lipstick: the letters are hand-shaped strokes (uneven size, leaning, the baseline climbing),
   // drawn as a thick waxy pass that skips in places, a second offset pass, and thin bright streaks where the wax
@@ -94,7 +98,7 @@
 </script>
 
 {#snippet frame(f, i, reflect)}
-  <button class="frame" class:unrated={f.r == null} class:small={size < 74} class:tv={f.k === 'tv'} class:doc={f.k === 'doc'}
+  <button class="frame" class:unrated={f.r == null} class:small={size < 74} class:tv={f.k === 'tv'} class:doc={f.k === 'doc'} class:seen={!reflect && isSeen(f)}
     tabindex={reflect || i >= shown ? -1 : 0}
     aria-label={reflect ? undefined : info(f)}
     style:--g={glow(f)}
@@ -125,7 +129,7 @@
 {/snippet}
 
 <!-- the intertitle once the door is open: black, like the end credits, the room's finding (lib/Intertitle.svelte) -->
-<Intertitle {card} role="{room.name} · {room.genre} · {list.length} {list.length === 1 ? 'film' : 'films'}" {finding} />
+<Intertitle {card} role="{room.name} · {room.genre} · {list.length} {list.length === 1 ? 'film' : 'films'}" {finding} {guess} {answer} onanswer={a => answer = a} />
 {#if stairs === 'flat'}<Hallway {room} a={walk} {index} {mirror} />{:else}<Stairs {room} a={walk} dir={stairs} />{/if}
 <!-- the mirror has no door: the corridor ends at it and you step up close, so it fades in instead of opening -->
 <div class="room grain" class:hall={mirror} style:--tint={room.tint} style:--lamp={room.lamp}
@@ -191,6 +195,8 @@
     color: color-mix(in srgb, #120e0c calc(var(--g) * 100%), var(--lamp));
     transition: opacity 0.5s, transform 0.5s, filter 0.2s; }
   .frame.small { border-width: 2px; padding: 0; }
+  /* a film the visitor has tapped as seen (lib/seen.svelte.js): a pink line around it, drawn outside the frame */
+  .frame.seen { outline: 2px solid var(--pink); outline-offset: 3px; }
   /* posters: brightness and colour both follow the rating, so even a dark poster visibly drops when the rating is low */
   .frame.poster { background-size: cover !important; background-position: center !important; background-origin: border-box; padding: 0; color: transparent;
     border-color: #1a1412;

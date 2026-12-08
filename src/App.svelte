@@ -15,9 +15,11 @@
   import Intertitle from './lib/Intertitle.svelte'
   import Closet from './lib/Closet.svelte'
   import { seek } from './lib/tape.svelte.js'
-  import { roomPhase, CARD } from './lib/walk.js'
+  import { roomPhase, CARD, DOOR } from './lib/walk.js'
+  import HouseMap from './lib/HouseMap.svelte'
+  import You from './lib/You.svelte'
   import { chapters } from './lib/chapters.js'
-  import { HEIGHT, roomHeight, OUT, OUTSIDE, STOP, ENTER, CREDITS, seg, inOut } from './lib/timeline.js'
+  import { HEIGHT, ROOM, roomSection, OUT, OUTSIDE, STOP, ENTER, CREDITS, seg, inOut } from './lib/timeline.js'
   import Findings from './lib/Findings.svelte'
   import View from './lib/View.svelte'
   import Sky from './lib/Sky.svelte'
@@ -27,7 +29,7 @@
   import Workshop from './lib/Workshop.svelte'
   import Enter from './lib/Enter.svelte'
   import { sel, YEARS, yWatchlist, yFilms } from './lib/year.svelte.js'
-  import { ROOMS, films, pile, watchlist, filmsIn, clamp, stats, sceneInsight, uniqueFilms } from './lib/rooms.js'
+  import { ROOMS, films, pile, watchlist, clamp, stats, sceneInsight, uniqueFilms } from './lib/rooms.js'
 
   let y = $state(0), vh = $state(800), vw = $state(1200), hw = $state(820)
   let open = $state(null)
@@ -53,13 +55,17 @@
   // stairs whenever the walk changes floor
   const stairsFor = i => i === 0 ? 'flat' : ROOMS[i].floor > ROOMS[i - 1].floor ? 'up' : ROOMS[i].floor < ROOMS[i - 1].floor ? 'down' : 'flat'
   // every room has a black intertitle with its finding after the door opens (lib/walk.js)
-  const roomH = id => roomHeight(filmsIn(id).length) + CARD
+  // every room is the same short length (lib/timeline.js ROOM): its black card with the guess, then one screen of wall
+  const roomH = () => roomSection()
+  const isRoom = id => ROOMS.some(r => r.id === id)
   // the workshop's count: logged but never rated, and not rated in another entry either
   const unfinished = $derived.by(() => { const r = new Set(films.filter(f => f.r != null).map(f => f.t + '|' + f.y)); return yFilms().filter(f => f.r == null && !r.has(f.t + '|' + f.y)).length })
   // the prologue chapter starts where the undated films come in on the doorstep
   const pileTop = () => at('tape', 0.5)
   const balc = $derived(off.balcony ? roomPhase(y - off.balcony[0], off.balcony[1], vh, CARD, 0, 0) : { room: 0, card: 0 })
-  const phase = id => off[id] ? roomPhase(y - off[id][0], off[id][1], vh) : { room: 0, card: 0 }
+  const phase = id => off[id] ? roomPhase(y - off[id][0], off[id][1], vh, isRoom(id) ? ROOM.card : CARD) : { room: 0, card: 0 }
+  // where a room's walk starts: just inside the door, so its guess is on screen (the card is the first fifth of it)
+  const roomTop = id => { const c = ROOM.card / 100 * vh, r = Math.max(1, off[id][1] - c - vh); return off[id][0] + DOOR * r + 0.2 * c }
 
   const current = $derived.by(() => {
     let cur = null
@@ -71,14 +77,15 @@
   })
 
   function go(id) {
-    if (off[id]) seek(at(id, 0.75))
+    if (isRoom(id) && off[id]) seek(roomTop(id))
+    else if (off[id]) seek(at(id, 0.75))
   }
   // the tape index (lib/chapters.js): where each stop starts. Rooms and attic scenes open at 3/4 of their section, the
   // outside stops at their resting points on the walk
   const OUTSTOP = { pool: STOP.pool, sky: STOP.sky, tree: STOP.tree, garden: STOP.garden }
   const CHAPTERS = $derived.by(() => {
     if (!off.calendar || !off.outro || !off.findings) return []
-    return chapters(id => id === 'closet' ? (off.closet ? off.closet[0] : null) : id === 'road' ? 0 : id === 'pile' ? pileTop() : id === 'credits' ? off.findings[0] : OUTSTOP[id] ? at('outro', V(OUTSTOP[id])) : off[id] ? at(id, 0.75) : null)
+    return chapters(id => id === 'closet' ? (off.closet ? off.closet[0] : null) : id === 'road' ? 0 : id === 'pile' ? pileTop() : id === 'credits' ? off.findings[0] : OUTSTOP[id] ? at('outro', V(OUTSTOP[id])) : off[id] ? (isRoom(id) ? roomTop(id) : at(id, 0.75)) : null)
   })
   const chapterId = $derived(current ?? (off.closet && y >= off.closet[0] - vh * 0.5 ? 'closet' : off.findings && y >= off.findings[0] - vh * 0.5 ? 'credits' : off.tape && y >= pileTop() - vh * 0.3 ? 'pile' : 'road'))
   const all = stats(films)
@@ -139,6 +146,8 @@
 <svelte:window bind:scrollY={y} bind:innerHeight={vh} bind:innerWidth={vw} onpointermove={look} />
 
 <TapeBar {y} {vh} chapters={CHAPTERS} {chapterId} soundAct={creditsOn && pC >= CREDITS.director[0] ? 'credits' : null} />
+<!-- the house plan: from the hall on, every room and the garden can be picked directly; hidden at the end titles -->
+<HouseMap chapters={CHAPTERS} {chapterId} visible={!!off.calendar && y >= off.calendar[0] - vh * 0.5 && !(off.findings && y >= off.findings[0] - vh * 0.5)} onpick={c => seek(c.top)} />
 
 <section class="scene" style:height="{HEIGHT.road}vh" bind:this={els.road}>
   <div class="stage grain notex"><Road p={prog('road')} /></div>
@@ -275,6 +284,8 @@
     </div>
   </div>
 </section>
+<!-- the visitor's own page: the films they have tapped as seen, and the room their taps lean toward (lib/You.svelte) -->
+<You />
 <!-- after the question the lights come on: every film in the house, searchable -->
 <div bind:this={els.closet} id="closet"><Closet onopen={f => open = f} /></div>
 <footer>A house of genres · built from a personal Letterboxd export · November 2026</footer>

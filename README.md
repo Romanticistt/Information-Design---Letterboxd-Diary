@@ -114,6 +114,7 @@ src/
   lib/rooms.js            room definitions, shared data helpers, the room findings and the robustness check
   lib/stats.js            mean, median, a seeded bootstrap and the Wilson interval
   lib/walk.js             a room's scroll phases: corridor and door, intertitle, room
+  lib/Intertitle.svelte   the black card after a door: the guess first (rooms.js guessFor), then the finding
   lib/chapters.js         the stops of the walk, numbered as tape chapters
   lib/tape.svelte.js      tape time, deck mode (PLAY/REW/FF), jumping to a chapter
   lib/TapeBar.svelte      the top bar: VHS counter, chapter index, tracking noise while winding
@@ -124,7 +125,7 @@ src/
   lib/Tape.svelte         the undated pile
   lib/Hallway.svelte      perspective corridor
   lib/Stairs.svelte       stairwell down to the basement and up to the attic
-  lib/Room.svelte         one genre room: frames, light, stats
+  lib/Room.svelte         one genre room: frames, light, stats; a short room (lib/timeline.js ROOM)
   lib/Props.svelte        furniture and film references per room
   lib/Letter.svelte       a review, opened from a frame
   lib/View.svelte         the balcony: landmarks for the countries the films come from
@@ -133,6 +134,9 @@ src/
   lib/Garden.svelte       the watchlist
   lib/Findings.svelte     closing chart, findings, method note
   lib/timeline.js         every scene length and every moment of the outside walk and the end titles, in vh of scrolling
+  lib/HouseMap.svelte     the house plan: every room and outside stop by floor, open from the bottom-left button
+  lib/seen.svelte.js      the visitor's own "I have seen this" taps (this browser only), and the room they lean toward
+  lib/You.svelte          the end card: how many of the diarist's films the visitor has seen too
 scripts/
   build_data.py           export CSVs + Letterboxd snapshots -> src/data.json (people made anonymous)
   public_data.py          shareable copy of data.json without the review texts

@@ -1,5 +1,6 @@
 <script>
   import { stars, fmtDate, company } from './rooms.js'
+  import { isSeen, toggleSeen } from './seen.svelte.js'
   let { film, onclose } = $props()
   let btn = $state()
   $effect(() => { if (film) btn?.focus() })
@@ -28,6 +29,10 @@
         <p class="rev empty">No review. Just the date and the stars.</p>
       {/if}
       {/if}
+      {#if !film.meta}
+        <!-- the visitor's own tap, kept in this browser only (lib/seen.svelte.js) -->
+        <button class="seen" class:on={isSeen(film)} aria-pressed={isSeen(film)} onclick={() => toggleSeen(film)}>{isSeen(film) ? '✓ I have seen this' : 'I have seen this too'}</button>
+      {/if}
     </article>
   </div>
 {/if}
@@ -50,4 +55,6 @@
   .rev { white-space: pre-wrap; font-size: 15px; line-height: 1.6; margin: 0; overflow-wrap: anywhere; }
   .empty { color: #8b8270; font-style: italic; }
   .rev { max-height: 52vh; overflow: auto; }
+  .seen { margin-top: 20px; font: 13px var(--mono); padding: 8px 14px; min-height: 36px; background: none; color: #26221b; border: 1px dashed #8b8270; cursor: pointer; }
+  .seen.on { background: var(--pink); border: 1px solid var(--pink); color: #120e0c; }
 </style>
