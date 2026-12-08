@@ -134,7 +134,7 @@ src/
   lib/Garden.svelte       the watchlist
   lib/Findings.svelte     closing chart, findings, method note
   lib/timeline.js         every scene length and every moment of the outside walk and the end titles, in vh of scrolling
-  lib/HouseMap.svelte     the house plan: every room and outside stop by floor, open from the bottom-left button
+  lib/HousePlan.svelte    the house plan, a scene right after the hall: every room and outside stop is a tile by floor
   lib/seen.svelte.js      the visitor's own "I have seen this" taps (this browser only), and the room they lean toward
   lib/You.svelte          the end card: how many of the diarist's films the visitor has seen too
 scripts/

@@ -9,7 +9,7 @@
   import { ROOMS, stats, stars, fmtDate, rand, clamp, company, insight, guessFor } from './rooms.js'
   import { isSeen } from './seen.svelte.js'
   import { sel, yFilms, yFilmsIn, yearNote } from './year.svelte.js'
-  let { room, p = 0, card = 1, vw = 1200, vh = 800, index = 0, mx = 0, my = 0, stairs = 'flat', onopen } = $props()
+  let { room, p = 0, card = 1, vw = 1200, vh = 800, index = 0, mx = 0, my = 0, stairs = 'flat', onopen, exits = [], onexit = null, onplan = null } = $props()
 
   const list = $derived([...yFilmsIn(room.id)].reverse())  // newest first: top left; only the year you picked
   const s = $derived(stats(list))
@@ -149,6 +149,15 @@
     </dl>
   </header>
 
+  <!-- the other rooms and the garden, one tap away: leaving a room never means scrolling through the next one -->
+  <nav class="exits" aria-label="Go to another room">
+    {#each exits as e}
+      {#if e.id === room.id}<span class="here" style:--lamp={e.lamp} aria-current="true">{e.name}</span>
+      {:else}<button style:--lamp={e.lamp} onclick={() => onexit?.(e)}>{e.name}</button>{/if}
+    {/each}
+    <button class="plan" onclick={() => onplan?.()}>House plan</button>
+  </nav>
+
   <div class="walls" class:glass={mirror} bind:clientHeight={wallsH} style:transform="translate({mx * 7}px, {my * 5}px)">
     {@render wall(false)}
     {#if mirror}
@@ -187,6 +196,11 @@
   dl { display: flex; gap: 26px; margin: 0; flex-wrap: wrap; }
   dt { color: var(--mute); font-size: 12px; }
   dd { margin: 0; font-size: 15px; max-width: 18ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .exits { position: relative; z-index: 2; display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; max-width: 1240px; width: 100%; margin: 0 auto; }
+  .exits button, .exits .here { font: 12px var(--mono); letter-spacing: 0.04em; padding: 6px 10px; min-height: 32px; background: #000b; color: #e7e2d6; border: 0; border-left: 3px solid var(--lamp); cursor: pointer; }
+  .exits button:hover, .exits button:focus-visible { background: #1b2a7a; color: #fff; outline: none; }
+  .exits .here { color: #fff; box-shadow: inset 0 0 0 1px var(--lamp); cursor: default; }
+  .exits .plan { border-left-color: #f2a0b8; color: #f2a0b8; }
   .walls { position: relative; z-index: 1; flex: 1; overflow: hidden; display: flex; flex-direction: column; justify-content: center; gap: 0; min-height: 0; }
   .wall { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; gap: 16px 12px; padding-top: 10px; max-width: 1240px; margin: 0 auto; }
   .frame { position: relative; width: var(--w); aspect-ratio: 2 / 3; border: 3px solid #241c17; padding: 6px; cursor: pointer;

@@ -16,7 +16,7 @@
   import Closet from './lib/Closet.svelte'
   import { seek } from './lib/tape.svelte.js'
   import { roomPhase, CARD, DOOR } from './lib/walk.js'
-  import HouseMap from './lib/HouseMap.svelte'
+  import HousePlan from './lib/HousePlan.svelte'
   import You from './lib/You.svelte'
   import { chapters } from './lib/chapters.js'
   import { HEIGHT, ROOM, roomSection, OUT, OUTSIDE, STOP, ENTER, CREDITS, seg, inOut } from './lib/timeline.js'
@@ -57,6 +57,8 @@
   // every room has a black intertitle with its finding after the door opens (lib/walk.js)
   // every room is the same short length (lib/timeline.js ROOM): its black card with the guess, then one screen of wall
   const roomH = () => roomSection()
+  // the rooms and outside stops a visitor can go to from inside any room (the links in each room)
+  const EXITS = ['living', 'kitchen', 'basement', 'garage', 'bedroom', 'study', 'nursery', 'mirror', 'attic', 'workshop', 'cinema', 'balcony', 'garden']
   const isRoom = id => ROOMS.some(r => r.id === id)
   // the workshop's count: logged but never rated, and not rated in another entry either
   const unfinished = $derived.by(() => { const r = new Set(films.filter(f => f.r != null).map(f => f.t + '|' + f.y)); return yFilms().filter(f => f.r == null && !r.has(f.t + '|' + f.y)).length })
@@ -146,8 +148,6 @@
 <svelte:window bind:scrollY={y} bind:innerHeight={vh} bind:innerWidth={vw} onpointermove={look} />
 
 <TapeBar {y} {vh} chapters={CHAPTERS} {chapterId} soundAct={creditsOn && pC >= CREDITS.director[0] ? 'credits' : null} />
-<!-- the house plan: from the hall on, every room and the garden can be picked directly; hidden at the end titles -->
-<HouseMap chapters={CHAPTERS} {chapterId} visible={!!off.calendar && y >= off.calendar[0] - vh * 0.5 && !(off.findings && y >= off.findings[0] - vh * 0.5)} onpick={c => seek(c.top)} />
 
 <section class="scene" style:height="{HEIGHT.road}vh" bind:this={els.road}>
   <div class="stage grain notex"><Road p={prog('road')} /></div>
@@ -175,11 +175,16 @@
 <section class="scene" style:height="{HEIGHT.calendar}vh" bind:this={els.calendar} id="calendar">
   <div class="stage"><Calendar p={prog('calendar')} {vw} {vh} onopen={f => open = f} /></div>
 </section>
+<!-- the house plan: right after the hall, the house drawn floor by floor; every room is a tile to pick directly -->
+<section class="scene" style:height="{HEIGHT.plan}vh" bind:this={els.plan} id="plan">
+  <div class="stage"><HousePlan p={prog('plan')} chapters={CHAPTERS} {chapterId} onpick={c => seek(c.top)} /></div>
+</section>
 
 {#each ROOMS as room, i}
   <section class="scene" style:height="{roomH(room.id)}vh" bind:this={els[room.id]} id={room.id}>
     <div class="stage">
-      <Room {room} index={i} stairs={stairsFor(i)} p={phase(room.id).room} card={phase(room.id).card} {vw} {vh} {mx} {my} onopen={f => open = f} />
+      <Room {room} index={i} stairs={stairsFor(i)} p={phase(room.id).room} card={phase(room.id).card} {vw} {vh} {mx} {my} onopen={f => open = f}
+        exits={CHAPTERS.filter(c => EXITS.includes(c.id))} onexit={c => seek(c.top)} onplan={() => off.plan && seek(off.plan[0])} />
     </div>
   </section>
   {#if room.id === 'attic'}

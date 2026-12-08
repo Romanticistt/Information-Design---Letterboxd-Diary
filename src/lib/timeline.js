@@ -8,6 +8,7 @@ export const HEIGHT = {
   facade: 210,     // the dark house; overlaps the end of the road by one screen
   tape: 330,       // the year tapes and the 259 early films
   calendar: 200,   // the hall calendar
+  plan: 150,       // the house plan: the house drawn floor by floor, every room a tile
   workshop: 300,   // after the attic
   cinema: 340,     // the screening room
   balcony: 300,    // the view from the balcony
