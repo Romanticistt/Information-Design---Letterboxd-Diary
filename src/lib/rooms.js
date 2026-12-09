@@ -152,6 +152,54 @@ export function guessFor(id, all) {
     labels: { higher: 'Bigger', lower: 'Smaller' }, reveal: `${all.filter(inRoom).length} of ${all.length} films, ${Math.round(share * 100)}%. An even share is ${Math.round(even * 100)}%.${hint}` }
 }
 
+// the quiz before every other scene (the hall calendar, the workshop, the screening room, the balcony and the four
+// stops outside). Each is a yes/no question the diary can answer, computed here, never typed in. `truth` is 'higher' for
+// yes, 'lower' for no. `all` is the films the page is showing (the year picked, or every film).
+export const SCENE_QUIZ = ['calendar', 'workshop', 'cinema', 'balcony', 'pool', 'sky', 'tree', 'garden']
+const yesNo = (q, yes, reveal, title) => ({ kind: 'scene', title, q, truth: yes ? 'higher' : 'lower', labels: { higher: 'Yes', lower: 'No' }, reveal })
+export function sceneQuiz(id, all) {
+  const n = all.length
+  if (!n) return null
+  const pc = x => `${Math.round(x * 100)}%`
+  if (id === 'calendar') {
+    const days = new Set(all.map(f => f.d)).size
+    const first = Math.min(...all.map(f => Date.parse(f.d))), last = Math.max(...all.map(f => Date.parse(f.d)))
+    const span = Math.round((last - first) / 864e5) + 1, share = days / span
+    return yesNo(`Did they log a film on more than one day in four?`, share > 0.25, `A film on ${days} of the ${span} days between the first and the last, ${pc(share)}.`, 'The hall calendar')
+  }
+  if (id === 'workshop') {
+    const rated = new Set(all.filter(f => f.r != null).map(f => f.t + '|' + f.y))
+    const open = all.filter(f => f.r == null && !rated.has(f.t + '|' + f.y)).length
+    return yesNo('Is more than one film in ten still waiting for its stars?', open / n > 0.1, `${open} of ${n} films never got their stars, ${pc(open / n)}.`, 'The workshop')
+  }
+  if (id === 'cinema') {
+    const c = all.filter(f => f.tags.includes('cinema')).length
+    return yesNo('Is more than half of their films watched at the cinema?', c / n > 0.5, `${c} of ${n} films were seen in a cinema, ${pc(c / n)}. The rest were at home.`, 'The screening room')
+  }
+  if (id === 'balcony') {
+    const countries = new Set(all.flatMap(f => f.cs ?? [])).size
+    return yesNo('Do their films come from more than ten countries?', countries > 10, `The films were made in ${countries} countries.`, 'The balcony')
+  }
+  if (id === 'pool') {
+    const d = all.filter(f => f.r != null && f.avg).map(f => f.r - f.avg)
+    const m = d.reduce((s, x) => s + x, 0) / Math.max(1, d.length)
+    return yesNo('Do they rate films higher than Letterboxd does on average?', m > 0, `On average ${Math.abs(m).toFixed(1)} stars ${m > 0 ? 'above' : 'below'} the Letterboxd average, over ${d.length} rated films.`, 'The pool')
+  }
+  if (id === 'sky') {
+    const people = sky.people?.length ?? 0
+    return yesNo('Is there a constellation for more than a hundred people?', people > 100, `${people} people are in the sky, each one a constellation of their films.`, 'The sky')
+  }
+  if (id === 'tree') {
+    const y4 = all.filter(f => f.d.startsWith('2024')).length, y5 = all.filter(f => f.d.startsWith('2025')).length
+    return yesNo('Did they watch more films in 2024 than in 2025?', y4 > y5, `${y4} films in 2024, ${y5} in 2025.`, 'The tree')
+  }
+  if (id === 'garden') {
+    const w = watchlist.length
+    return yesNo('Is the watchlist longer than the diary?', w > n, `${w} films are waiting on the watchlist. The diary has ${n} entries.`, 'The garden')
+  }
+  return null
+}
+
 // does each room's finding survive a different way of sorting films into rooms? `holds` compares the direction of the
 // claim (up or down, above or below the house) and any superlative the room makes, not the exact number; a claim that
 // keeps its direction but loses more than half its size is 'weaker'

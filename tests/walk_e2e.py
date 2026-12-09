@@ -9,6 +9,14 @@ from playwright.sync_api import sync_playwright
 PAGE = 'file://' + os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'dist', 'index.html')
 errors, fails = [], []
 
+
+def clear_quiz(pg):
+    # a scene's quiz holds the walk until it is answered: the test answers "skip" and goes on, as a visitor could
+    for _ in range(3):
+        if not pg.locator('.quiz').count(): return
+        pg.locator('.quiz .choices button', has_text='skip').click(); pg.wait_for_timeout(150)
+        pg.locator('.quiz .choices button', has_text='Go in').click(); pg.wait_for_timeout(1500)
+
 with sync_playwright() as p:
     b = p.chromium.launch()
     for w, h in [(1280, 800), (390, 844)]:
@@ -31,24 +39,34 @@ with sync_playwright() as p:
             except Exception: pass
             pg.wait_for_function('() => document.querySelector(".vhs .mode").textContent.includes("PAUSE")', timeout=15000)
             pg.wait_for_timeout(200)
+            clear_quiz(pg)
             got = pg.locator('.display .ch').text_content().strip()
             if got != f'CH {want}': fails.append(f'{w}px: chapter {want} landed on {got}')
-        # every room's intertitle: black, with its finding, only after the door
-        for rid in ['living', 'kitchen', 'basement', 'garage', 'bedroom', 'study', 'nursery', 'mirror', 'attic', 'workshop', 'cinema', 'balcony']:
+        # every scene's quiz: it comes up before the scene (never before a room's door), and answering it lets the walk on.
+        # A room's black card (its finding) shows as the walk moves past the quiz.
+        ROOM_IDS = ['living', 'kitchen', 'basement', 'garage', 'bedroom', 'study', 'nursery', 'mirror', 'attic']
+        for rid in ROOM_IDS + ['workshop', 'cinema', 'balcony']:
             top = pg.evaluate(f'document.getElementById("{rid}").offsetTop')
-            pg.evaluate(f'window.scrollTo(0, {top} + 20)'); pg.wait_for_timeout(250)
-            # the balcony has no door: its intertitle comes first
-            if rid not in ('balcony', 'garden') and pg.locator(f'#{rid} .intertitle').count() and float(pg.locator(f'#{rid} .intertitle').evaluate('e => getComputedStyle(e).opacity')) > 0.05:
-                fails.append(f'{w}px: {rid} intertitle shows before the door')
-            H = pg.evaluate(f'document.getElementById("{rid}").offsetHeight')
-            hit = False
-            # '#garden' is the whole outside walk: the tree's intertitle sits in its middle, so look there closely
-            for k in (range(40) if rid != 'garden' else [x / 10 for x in range(185, 216)]):
-                pg.evaluate(f'window.scrollTo(0, {top} + {k} / 40 * ({H} - {h}))'); pg.wait_for_timeout(40)
-                el = pg.locator(f'#{rid} .intertitle')
-                if el.count() and float(el.first.evaluate('e => getComputedStyle(e).opacity')) > 0.95 and el.first.locator('.say').count():
-                    hit = True; break
-            if not hit: fails.append(f'{w}px: {rid} intertitle never shows')
+            h = pg.evaluate(f'document.getElementById("{rid}").offsetHeight')
+            pg.evaluate(f'window.scrollTo(0, {top} + 20)'); pg.wait_for_timeout(300)
+            if rid in ROOM_IDS and pg.locator('.quiz').count():
+                fails.append(f'{w}px: {rid} quiz shows before the door')
+            pg.evaluate(f'window.scrollTo(0, {top} + 0.5 * ({h} - window.innerHeight))'); pg.wait_for_timeout(500)
+            if not pg.locator('.quiz').count():
+                fails.append(f'{w}px: {rid} quiz never shows'); continue
+            pg.locator('.quiz .choices button', has_text='skip').click(); pg.wait_for_timeout(150)
+            pg.locator('.quiz .choices button', has_text='Go in').click()
+            if rid in ROOM_IDS:
+                # the card lifts as the walk moves on: watch for its finding for a moment
+                hit = False
+                for _ in range(60):
+                    el = pg.locator(f'#{rid} .intertitle')
+                    if el.count() and float(el.first.evaluate('e => getComputedStyle(e).opacity')) > 0.9 and el.first.locator('.say').count():
+                        hit = True; break
+                    pg.wait_for_timeout(40)
+                if not hit: fails.append(f'{w}px: {rid} intertitle never shows after the quiz')
+            pg.wait_for_timeout(1500)
+            clear_quiz(pg)
         pg.close()
     b.close()
 

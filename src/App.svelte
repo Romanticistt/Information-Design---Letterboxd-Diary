@@ -30,7 +30,9 @@
   import Workshop from './lib/Workshop.svelte'
   import Enter from './lib/Enter.svelte'
   import { sel, YEARS, yWatchlist, yFilms } from './lib/year.svelte.js'
-  import { ROOMS, films, pile, watchlist, clamp, stats, sceneInsight, uniqueFilms } from './lib/rooms.js'
+  import { ROOMS, films, pile, watchlist, clamp, stats, sceneInsight, uniqueFilms, guessFor, sceneQuiz, SCENE_QUIZ } from './lib/rooms.js'
+  import Quiz from './lib/Quiz.svelte'
+  import SceneEnd from './lib/SceneEnd.svelte'
 
   let y = $state(0), vh = $state(800), vw = $state(1200), hw = $state(820)
   let open = $state(null)
@@ -65,40 +67,71 @@
   const pileTop = () => at('tape', 0.5)
   const balc = $derived(off.balcony ? roomPhase(y - off.balcony[0], off.balcony[1], vh, CARD, 0, 0) : { room: 0, card: 0 })
   const phase = id => off[id] ? roomPhase(y - off[id][0], off[id][1], vh, isRoom(id) ? ROOM.card : CARD) : { room: 0, card: 0 }
-  // the quiz before each room (lib/rooms.js guessFor). A room's black card starts at its door (s) and lasts ROOM.card vh (c).
-  // The visitor is held at 60% of the card (g) until they answer; then the card lifts and the room opens. The answer is
-  // kept only while they stay in that room, so every time they enter a room the quiz comes up again, even when they jump in.
+  // the quiz before every scene (lib/rooms.js guessFor and sceneQuiz). A quiz is a stretch of the walk that starts at the
+  // scene's entry: the scroll is held there until the visitor answers. A room's entry is the start of its black card.
   const cardOf = id => { const c = ROOM.card / 100 * vh, r = Math.max(1, off[id][1] - c - vh); return { s: off[id][0] + DOOR * r, c } }
-  const inRoom = $derived(ROOMS.find(r => off[r.id] && y >= cardOf(r.id).s && y < off[r.id][0] + off[r.id][1] - vh)?.id ?? null)
-  let quiz = $state({ room: null, answer: null })
+  // the outside stops hold at the same point the tape index jumps to, so a jump lands on the quiz
+  const OUTENTRY = STOP
+  const entryOf = id => {
+    if (isRoom(id)) return off[id] ? cardOf(id).s : null
+    if (OUTENTRY[id] != null) return off.outro ? at('outro', V(OUTENTRY[id])) : null
+    return off[id] ? off[id][0] : null
+  }
+  const windowOf = id => isRoom(id) ? ROOM.card / 100 * vh + vh : 0.5 * vh
+  const quizFor = id => isRoom(id) ? guessFor(id, yFilms()) : sceneQuiz(id, yFilms())
+  const titleOf = id => isRoom(id) ? `${ROOMS.find(r => r.id === id).name} · ${ROOMS.find(r => r.id === id).genre}` : (CHAPTERS.find(c => c.id === id)?.name ?? '')
+  const QUIZ_IDS = ['calendar', ...ROOMS.map(r => r.id), 'workshop', 'cinema', 'balcony', 'pool', 'sky', 'tree', 'garden']
+  // the quiz the walk is at now, if any
+  // (a 2px allowance: the walk can stop a fraction of a pixel short of the entry, and that still counts as there)
+  const activeQuiz = $derived(QUIZ_IDS.find(id => { const e = entryOf(id); return e != null && y >= e - 2 && y < e + windowOf(id) && quizFor(id) }) ?? null)
+  let quiz = $state({ id: null, answer: null, passed: false })
   let quizTimer
+  // a new visit to a scene starts its quiz afresh, so every time you enter a scene the question comes up again. An
+  // unanswered quiz keeps holding the walk, even if a fast scroll goes past its window: only going back above its entry
+  // (or a jump, which is not held) lets it go
   $effect(() => {
-    const r = inRoom
-    untrack(() => { if (quiz.room !== r) quiz = { room: r, answer: null } })
+    const a = activeQuiz
+    untrack(() => {
+      if (quiz.id === a) return
+      if (quiz.id && quiz.answer == null && !tape.seeking) {
+        const e = entryOf(quiz.id)
+        if (e != null && y >= e - 2) return
+      }
+      quiz = { id: a, answer: null, passed: false }
+    })
   })
-  // hold the visitor at the quiz: scrolling past it is stopped until they have answered. A jump (seek) is not held,
-  // so a jump across other rooms does not stop at each of them; a jump into a room stops at its quiz.
+  // hold the walk at the quiz until it is answered. A jump (seek) is not held: it lands on the quiz, and the walk stops there
   $effect(() => {
-    const r = inRoom
-    if (!r || tape.seeking || quiz.room !== r || quiz.answer != null) return
-    const { s, c } = cardOf(r), g = s + 0.6 * c
-    if (y > g) window.scrollTo({ top: g })
+    const q = quiz.id
+    if (!q || tape.seeking || quiz.answer != null) return
+    const e = entryOf(q)
+    if (e != null && y > e) window.scrollTo({ top: e })
   })
-  function answerQuiz(id, a) {
-    quiz = { room: id, answer: a }
+  const quizData = $derived(quiz.id && !quiz.passed ? quizFor(quiz.id) : null)
+  function answerQuiz(a) {
+    quiz = { ...quiz, answer: a }
+    const id = quiz.id
     clearTimeout(quizTimer)
     // after the reveal the walk carries on by itself if the visitor waits
-    quizTimer = setTimeout(() => enterRoom(id), 4000)
+    quizTimer = setTimeout(() => enterScene(id), 4000)
   }
-  // the card lifts smoothly and the room opens behind it
-  function enterRoom(id) {
+  // the walk goes on into the scene: a room's card lifts and the room opens; another scene simply starts
+  function enterScene(id = quiz.id) {
     clearTimeout(quizTimer)
-    if (!off[id] || quiz.room !== id || quiz.answer == null) return
-    const { s, c } = cardOf(id)
-    window.scrollTo({ top: s + c + 6, behavior: 'smooth' })
+    if (!id || quiz.id !== id || quiz.answer == null || quiz.passed) return
+    const e = entryOf(id)
+    quiz = { ...quiz, passed: true }
+    if (e == null) return
+    const top = isRoom(id) ? cardOf(id).s + cardOf(id).c + 6 : e + 0.25 * vh
+    window.scrollTo({ top, behavior: 'smooth' })
   }
+  // the end of a scene: where next? (lib/SceneEnd.svelte)
+  const WALK = [...ROOMS.map(r => r.id), 'workshop', 'cinema', 'balcony']
+  const nextOf = id => { const nid = WALK[WALK.indexOf(id) + 1]; const c = nid && CHAPTERS.find(x => x.id === nid); return c ? { name: c.name, top: c.top } : null }
+  const gardenTop = $derived(CHAPTERS.find(c => c.id === 'garden')?.top ?? null)
+  const menuTop = $derived(off.menu ? off.menu[0] : null)
   // where a room's walk starts: just inside the door, so its guess is on screen (the card is the first fifth of it)
-  const roomTop = id => { const c = ROOM.card / 100 * vh, r = Math.max(1, off[id][1] - c - vh); return off[id][0] + DOOR * r + 0.2 * c }
+  const roomTop = id => cardOf(id).s
 
   const current = $derived.by(() => {
     let cur = null
@@ -179,6 +212,8 @@
 <svelte:window bind:scrollY={y} bind:innerHeight={vh} bind:innerWidth={vw} onpointermove={look} />
 
 <TapeBar {y} {vh} chapters={CHAPTERS} {chapterId} soundAct={creditsOn && pC >= CREDITS.director[0] ? 'credits' : null} />
+<!-- the quiz before a scene: the walk waits here until it is answered (lib/Quiz.svelte) -->
+<Quiz q={quizData} title={quiz.id ? titleOf(quiz.id) : ''} answer={quiz.answer} onanswer={answerQuiz} onenter={() => enterScene()} />
 <!-- the house plan: from the hall on, every room and the garden can be picked directly; hidden at the end titles -->
 
 <section class="scene" style:height="{HEIGHT.road}vh" bind:this={els.road}>
@@ -216,22 +251,23 @@
   <section class="scene" style:height="{roomH(room.id)}vh" bind:this={els[room.id]} id={room.id}>
     <div class="stage">
       <Room {room} index={i} stairs={stairsFor(i)} p={phase(room.id).room} card={phase(room.id).card} {vw} {vh} {mx} {my} onopen={f => open = f}
-        answer={quiz.room === room.id ? quiz.answer : null} onanswer={a => answerQuiz(room.id, a)} onenter={() => enterRoom(room.id)} />
+        />
+      <SceneEnd p={phase(room.id).room} next={nextOf(room.id)} outside={gardenTop} menu={menuTop} onpick={seek} />
     </div>
   </section>
   {#if room.id === 'attic'}
     <!-- next to the attic, under the roof: the workshop with the unfinished films on its board -->
     <section class="scene" style:height="{HEIGHT.workshop + CARD}vh" bind:this={els.workshop} id="workshop">
-      <div class="stage"><Enter p={phase('workshop').room} card={phase('workshop').card} name="Workshop" role="Workshop · unrated films · {unfinished} films" finding={sceneInsight('workshop', yFilms(), sel.year !== 'all' && sel.year)} lamp="#d9b072" index={9}><Workshop onopen={f => open = f} /></Enter></div>
+      <div class="stage"><Enter p={phase('workshop').room} card={phase('workshop').card} name="Workshop" role="Workshop · unrated films · {unfinished} films" finding={sceneInsight('workshop', yFilms(), sel.year !== 'all' && sel.year)} lamp="#d9b072" index={9}><Workshop onopen={f => open = f} /></Enter><SceneEnd p={phase('workshop').room} next={nextOf('workshop')} outside={gardenTop} menu={menuTop} onpick={seek} /></div>
     </section>
     <!-- then the screening room, then out onto the balcony.
          Its films are clicked through, not scrolled, so the scene only holds for a screen and a half. -->
     <section class="scene" style:height="{HEIGHT.cinema + CARD}vh" bind:this={els.cinema} id="cinema">
-      <div class="stage"><Enter p={phase('cinema').room} card={phase('cinema').card} name="Screening room" role="Screening room · who and where · {yFilms().length} films" finding={sceneInsight('cinema', yFilms(), sel.year !== 'all' && sel.year)} lamp="#e0404a" index={10}><Cinema active={current === 'cinema' && phase('cinema').room > 0.2 && phase('cinema').room < 0.94} onopen={f => open = f} /></Enter></div>
+      <div class="stage"><Enter p={phase('cinema').room} card={phase('cinema').card} name="Screening room" role="Screening room · who and where · {yFilms().length} films" finding={sceneInsight('cinema', yFilms(), sel.year !== 'all' && sel.year)} lamp="#e0404a" index={10}><Cinema active={current === 'cinema' && phase('cinema').room > 0.2 && phase('cinema').room < 0.94} onopen={f => open = f} /></Enter><SceneEnd p={phase('cinema').room} next={nextOf('cinema')} outside={gardenTop} menu={menuTop} onpick={seek} /></div>
     </section>
     <section class="scene" style:height="{HEIGHT.balcony + CARD}vh" bind:this={els.balcony} id="balcony">
       <!-- the balcony has no door: its black intertitle comes first, as you step out from the screening room -->
-      <div class="stage"><View p={balc.room} onopen={f => open = f} /><Intertitle card={balc.card} role="The balcony · where the films were made · {uniqueFilms(yFilms()).length} films" finding={sceneInsight('balcony', yFilms(), sel.year !== 'all' && sel.year)} /></div>
+      <div class="stage"><View p={balc.room} onopen={f => open = f} /><Intertitle card={balc.card} role="The balcony · where the films were made · {uniqueFilms(yFilms()).length} films" finding={sceneInsight('balcony', yFilms(), sel.year !== 'all' && sel.year)} /><SceneEnd p={balc.room} next={null} outside={gardenTop} menu={menuTop} onpick={seek} /></div>
     </section>
   {/if}
 {/each}

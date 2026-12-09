@@ -6,11 +6,10 @@
   // each room's set is painted (scripts/paint/bake_rooms.py); the posters hang live in front of it
   const ART = import.meta.glob('../art/room_*.webp', { eager: true, import: 'default' })
   const art = id => ART[`../art/room_${id}.webp`]
-  import { ROOMS, stats, stars, fmtDate, rand, clamp, company, insight, guessFor } from './rooms.js'
+  import { ROOMS, stats, stars, fmtDate, rand, clamp, company, insight } from './rooms.js'
   import { isSeen } from './seen.svelte.js'
   import { sel, yFilms, yFilmsIn, yearNote } from './year.svelte.js'
-  // answer: what the visitor answered in this room's quiz (kept by the app, see App.svelte), null until they do
-  let { room, p = 0, card = 1, vw = 1200, vh = 800, index = 0, mx = 0, my = 0, stairs = 'flat', onopen, answer = null, onanswer = null, onenter = null } = $props()
+  let { room, p = 0, card = 1, vw = 1200, vh = 800, index = 0, mx = 0, my = 0, stairs = 'flat', onopen } = $props()
 
   const list = $derived([...yFilmsIn(room.id)].reverse())  // newest first: top left; only the year you picked
   const s = $derived(stats(list))
@@ -27,8 +26,6 @@
   })
   // what the data says about this room, against the rest of the house
   const finding = $derived(insight(room.id, yFilms(), sel.year !== 'all' && sel.year))
-  // the guess before the finding: higher or lower than the rest of the diary (null when the gap is too small to ask)
-  const guess = $derived(guessFor(room.id, yFilms()))
   const mirror = room.id === 'mirror'
   // "AGAIN" written fast in lipstick: the letters are hand-shaped strokes (uneven size, leaning, the baseline climbing),
   // drawn as a thick waxy pass that skips in places, a second offset pass, and thin bright streaks where the wax
@@ -129,7 +126,7 @@
 {/snippet}
 
 <!-- the intertitle once the door is open: black, like the end credits, the room's finding (lib/Intertitle.svelte) -->
-<Intertitle {card} role="{room.name} · {room.genre} · {list.length} {list.length === 1 ? 'film' : 'films'}" {finding} {guess} {answer} {onanswer} {onenter} />
+<Intertitle {card} role="{room.name} · {room.genre} · {list.length} {list.length === 1 ? 'film' : 'films'}" {finding} />
 {#if stairs === 'flat'}<Hallway {room} a={walk} {index} {mirror} />{:else}<Stairs {room} a={walk} dir={stairs} />{/if}
 <!-- the mirror has no door: the corridor ends at it and you step up close, so it fades in instead of opening -->
 <div class="room grain" class:hall={mirror} style:--tint={room.tint} style:--lamp={room.lamp}
