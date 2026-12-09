@@ -3,6 +3,12 @@
   // Start to go on with the tour, or pick a scene to jump there. Here the visitor can also pick a film they have seen too
   // (lib/seen.svelte.js); the house counts those at the end.
   import { films, clamp } from './rooms.js'
+  // each scene's picture: the painted set of the room (or the place), from the project's art
+  const ART = import.meta.glob('../art/*.webp', { eager: true, import: 'default' })
+  const PICTURE = { living: 'room_living', kitchen: 'room_kitchen', basement: 'room_basement', garage: 'room_garage', bedroom: 'room_bedroom',
+    study: 'room_study', nursery: 'room_nursery', mirror: 'hall_mirror', attic: 'room_attic', workshop: 'hall_workshop', cinema: 'screening_cinema',
+    balcony: 'balcony_set', pool: 'pool', sky: 'sky', tree: 'tree', garden: 'lawn', calendar: 'facade_front_dark', credits: 'night', closet: 'pegboard' }
+  const picture = id => { const k = PICTURE[id]; return k ? ART[`../art/${k}.webp`] : null }
   import { isSeen, toggleSeen, seenFilms, houseFilms } from './seen.svelte.js'
   let { p = 0, chapters = [], onstart, onpick } = $props()
 
@@ -23,11 +29,12 @@
   <div class="inner">
     <p class="title">A house of genres</p>
     <p class="sub">Pick a scene, or press start and go on with the tour.</p>
+    <p class="sub">In any room, click a film on the wall and mark it “I have seen this too”. The search below is only for films you can't find there.</p>
     <button class="start" onclick={() => onstart?.()}>▶ Start</button>
 
     <ul class="scenes" aria-label="Scenes">
       {#each scenes as c}
-        <li><button style:--lamp={c.lamp} onclick={() => onpick?.(c)}><span class="n">{c.n}</span><span class="nm">{c.name}</span></button></li>
+        <li><button class="tile" style:--lamp={c.lamp} style:--img={picture(c.id) ? `url(${picture(c.id)})` : 'none'} onclick={() => onpick?.(c)}><span class="nm"><span class="n">{c.n}</span> {c.name}</span></button></li>
       {/each}
     </ul>
 
@@ -53,10 +60,11 @@
   .sub { font: 13px var(--mono); color: #a39b8e; margin: 0; }
   .start { font: 700 16px var(--mono); letter-spacing: 0.16em; text-transform: uppercase; color: #120e0c; background: var(--pink); border: 0; padding: 14px 34px; min-height: 48px; cursor: pointer; }
   .start:hover, .start:focus-visible { background: #fff; outline: 2px solid var(--pink); outline-offset: 3px; }
-  .scenes { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; width: min(900px, 100%); }
-  .scenes button { width: 100%; display: flex; gap: 8px; align-items: baseline; text-align: left; font: 13px var(--mono); color: #e7e2d6; background: #15121a; border: 0; border-left: 4px solid var(--lamp); padding: 9px 10px; min-height: 42px; cursor: pointer; }
+  .scenes { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 8px; width: min(960px, 100%); }
+  .scenes .tile { width: 100%; height: 96px; display: flex; align-items: flex-end; text-align: left; font: 13px var(--mono); color: #fff; background: linear-gradient(#0000 30%, #000d), var(--img) center / cover no-repeat, #15121a; border: 0; border-bottom: 3px solid var(--lamp); padding: 8px 10px; cursor: pointer; }
+  .scenes .tile .nm { text-shadow: 0 1px 4px #000; }
   .scenes button:hover, .scenes button:focus-visible { background: #1b2a7a; color: #fff; outline: none; }
-  .n { font-size: 10px; color: #a39b8e; }
+  .n { font-size: 10px; color: #d8d2c4; }
   .picker { width: min(560px, 100%); border-top: 1px dashed #5a514888; padding-top: 16px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
   .pk { margin: 0; font-size: 13px; color: #e7e2d6; }
   input { width: min(360px, 100%); font: 14px var(--mono); padding: 9px 12px; background: #0a0b11; color: #e7e2d6; border: 1px solid #5a5148; min-height: 40px; }

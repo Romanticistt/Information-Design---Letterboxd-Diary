@@ -42,6 +42,10 @@ with sync_playwright() as p:
             clear_quiz(pg)
             got = pg.locator('.display .ch').text_content().strip()
             if got != f'CH {want}': fails.append(f'{w}px: chapter {want} landed on {got}')
+        # a quiz is asked once: the chapter pass above answered them all, so the quiz check runs in a fresh browser
+        pg.close(); pg = b.new_page(viewport={'width': w, 'height': h})
+        pg.on('pageerror', lambda e: errors.append(str(e)))
+        pg.goto(PAGE); pg.wait_for_timeout(800)
         # every scene's quiz: it comes up before the scene (never before a room's door), and answering it lets the walk on.
         # A room's black card (its finding) shows as the walk moves past the quiz.
         ROOM_IDS = ['living', 'kitchen', 'basement', 'garage', 'bedroom', 'study', 'nursery', 'mirror', 'attic']
