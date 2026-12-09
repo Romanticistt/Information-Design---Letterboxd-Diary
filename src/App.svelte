@@ -14,9 +14,10 @@
   import TapeBar from './lib/TapeBar.svelte'
   import Intertitle from './lib/Intertitle.svelte'
   import Closet from './lib/Closet.svelte'
-  import { seek } from './lib/tape.svelte.js'
+  import { seek, tape } from './lib/tape.svelte.js'
+  import DvdMenu from './lib/DvdMenu.svelte'
+  import { untrack } from 'svelte'
   import { roomPhase, CARD, DOOR } from './lib/walk.js'
-  import HousePlan from './lib/HousePlan.svelte'
   import You from './lib/You.svelte'
   import { chapters } from './lib/chapters.js'
   import { HEIGHT, ROOM, roomSection, OUT, OUTSIDE, STOP, ENTER, CREDITS, seg, inOut } from './lib/timeline.js'
@@ -57,8 +58,6 @@
   // every room has a black intertitle with its finding after the door opens (lib/walk.js)
   // every room is the same short length (lib/timeline.js ROOM): its black card with the guess, then one screen of wall
   const roomH = () => roomSection()
-  // the rooms and outside stops a visitor can go to from inside any room (the links in each room)
-  const EXITS = ['living', 'kitchen', 'basement', 'garage', 'bedroom', 'study', 'nursery', 'mirror', 'attic', 'workshop', 'cinema', 'balcony', 'garden']
   const isRoom = id => ROOMS.some(r => r.id === id)
   // the workshop's count: logged but never rated, and not rated in another entry either
   const unfinished = $derived.by(() => { const r = new Set(films.filter(f => f.r != null).map(f => f.t + '|' + f.y)); return yFilms().filter(f => f.r == null && !r.has(f.t + '|' + f.y)).length })
@@ -66,6 +65,38 @@
   const pileTop = () => at('tape', 0.5)
   const balc = $derived(off.balcony ? roomPhase(y - off.balcony[0], off.balcony[1], vh, CARD, 0, 0) : { room: 0, card: 0 })
   const phase = id => off[id] ? roomPhase(y - off[id][0], off[id][1], vh, isRoom(id) ? ROOM.card : CARD) : { room: 0, card: 0 }
+  // the quiz before each room (lib/rooms.js guessFor). A room's black card starts at its door (s) and lasts ROOM.card vh (c).
+  // The visitor is held at 60% of the card (g) until they answer; then the card lifts and the room opens. The answer is
+  // kept only while they stay in that room, so every time they enter a room the quiz comes up again, even when they jump in.
+  const cardOf = id => { const c = ROOM.card / 100 * vh, r = Math.max(1, off[id][1] - c - vh); return { s: off[id][0] + DOOR * r, c } }
+  const inRoom = $derived(ROOMS.find(r => off[r.id] && y >= cardOf(r.id).s && y < off[r.id][0] + off[r.id][1] - vh)?.id ?? null)
+  let quiz = $state({ room: null, answer: null })
+  let quizTimer
+  $effect(() => {
+    const r = inRoom
+    untrack(() => { if (quiz.room !== r) quiz = { room: r, answer: null } })
+  })
+  // hold the visitor at the quiz: scrolling past it is stopped until they have answered. A jump (seek) is not held,
+  // so a jump across other rooms does not stop at each of them; a jump into a room stops at its quiz.
+  $effect(() => {
+    const r = inRoom
+    if (!r || tape.seeking || quiz.room !== r || quiz.answer != null) return
+    const { s, c } = cardOf(r), g = s + 0.6 * c
+    if (y > g) window.scrollTo({ top: g })
+  })
+  function answerQuiz(id, a) {
+    quiz = { room: id, answer: a }
+    clearTimeout(quizTimer)
+    // after the reveal the walk carries on by itself if the visitor waits
+    quizTimer = setTimeout(() => enterRoom(id), 4000)
+  }
+  // the card lifts smoothly and the room opens behind it
+  function enterRoom(id) {
+    clearTimeout(quizTimer)
+    if (!off[id] || quiz.room !== id || quiz.answer == null) return
+    const { s, c } = cardOf(id)
+    window.scrollTo({ top: s + c + 6, behavior: 'smooth' })
+  }
   // where a room's walk starts: just inside the door, so its guess is on screen (the card is the first fifth of it)
   const roomTop = id => { const c = ROOM.card / 100 * vh, r = Math.max(1, off[id][1] - c - vh); return off[id][0] + DOOR * r + 0.2 * c }
 
@@ -148,6 +179,7 @@
 <svelte:window bind:scrollY={y} bind:innerHeight={vh} bind:innerWidth={vw} onpointermove={look} />
 
 <TapeBar {y} {vh} chapters={CHAPTERS} {chapterId} soundAct={creditsOn && pC >= CREDITS.director[0] ? 'credits' : null} />
+<!-- the house plan: from the hall on, every room and the garden can be picked directly; hidden at the end titles -->
 
 <section class="scene" style:height="{HEIGHT.road}vh" bind:this={els.road}>
   <div class="stage grain notex"><Road p={prog('road')} /></div>
@@ -172,19 +204,19 @@
   <div class="stage"><Tape p={prog('tape')} /></div>
 </section>
 <!-- the entrance hall: the year you picked, day by day, before the first room -->
+<!-- the menu after the tape: every scene of the walk as a button, Start to go on with the tour, and the film picker -->
+<section class="scene" style:height="{HEIGHT.menu}vh" bind:this={els.menu} id="menu">
+  <div class="stage"><DvdMenu p={prog('menu')} chapters={CHAPTERS} onstart={() => off.calendar && seek(off.calendar[0])} onpick={c => seek(c.top)} /></div>
+</section>
 <section class="scene" style:height="{HEIGHT.calendar}vh" bind:this={els.calendar} id="calendar">
   <div class="stage"><Calendar p={prog('calendar')} {vw} {vh} onopen={f => open = f} /></div>
-</section>
-<!-- the house plan: right after the hall, the house drawn floor by floor; every room is a tile to pick directly -->
-<section class="scene" style:height="{HEIGHT.plan}vh" bind:this={els.plan} id="plan">
-  <div class="stage"><HousePlan p={prog('plan')} chapters={CHAPTERS} {chapterId} onpick={c => seek(c.top)} /></div>
 </section>
 
 {#each ROOMS as room, i}
   <section class="scene" style:height="{roomH(room.id)}vh" bind:this={els[room.id]} id={room.id}>
     <div class="stage">
       <Room {room} index={i} stairs={stairsFor(i)} p={phase(room.id).room} card={phase(room.id).card} {vw} {vh} {mx} {my} onopen={f => open = f}
-        exits={CHAPTERS.filter(c => EXITS.includes(c.id))} onexit={c => seek(c.top)} onplan={() => off.plan && seek(off.plan[0])} />
+        answer={quiz.room === room.id ? quiz.answer : null} onanswer={a => answerQuiz(room.id, a)} onenter={() => enterRoom(room.id)} />
     </div>
   </section>
   {#if room.id === 'attic'}

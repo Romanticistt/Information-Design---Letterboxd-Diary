@@ -114,7 +114,7 @@ src/
   lib/rooms.js            room definitions, shared data helpers, the room findings and the robustness check
   lib/stats.js            mean, median, a seeded bootstrap and the Wilson interval
   lib/walk.js             a room's scroll phases: corridor and door, intertitle, room
-  lib/Intertitle.svelte   the black card after a door: the guess first (rooms.js guessFor), then the finding
+  lib/Intertitle.svelte   the black card after a door: the quiz first (rooms.js guessFor), then the finding; the walk holds the visitor there until they answer (App.svelte)
   lib/chapters.js         the stops of the walk, numbered as tape chapters
   lib/tape.svelte.js      tape time, deck mode (PLAY/REW/FF), jumping to a chapter
   lib/TapeBar.svelte      the top bar: VHS counter, chapter index, tracking noise while winding
@@ -134,7 +134,7 @@ src/
   lib/Garden.svelte       the watchlist
   lib/Findings.svelte     closing chart, findings, method note
   lib/timeline.js         every scene length and every moment of the outside walk and the end titles, in vh of scrolling
-  lib/HousePlan.svelte    the house plan, a scene right after the hall: every room and outside stop is a tile by floor
+  lib/DvdMenu.svelte      the menu after the tape: every scene as a button, Start, and the film picker
   lib/seen.svelte.js      the visitor's own "I have seen this" taps (this browser only), and the room they lean toward
   lib/You.svelte          the end card: how many of the diarist's films the visitor has seen too
 scripts/

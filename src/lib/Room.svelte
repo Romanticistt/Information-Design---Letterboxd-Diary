@@ -9,7 +9,8 @@
   import { ROOMS, stats, stars, fmtDate, rand, clamp, company, insight, guessFor } from './rooms.js'
   import { isSeen } from './seen.svelte.js'
   import { sel, yFilms, yFilmsIn, yearNote } from './year.svelte.js'
-  let { room, p = 0, card = 1, vw = 1200, vh = 800, index = 0, mx = 0, my = 0, stairs = 'flat', onopen, exits = [], onexit = null, onplan = null } = $props()
+  // answer: what the visitor answered in this room's quiz (kept by the app, see App.svelte), null until they do
+  let { room, p = 0, card = 1, vw = 1200, vh = 800, index = 0, mx = 0, my = 0, stairs = 'flat', onopen, answer = null, onanswer = null, onenter = null } = $props()
 
   const list = $derived([...yFilmsIn(room.id)].reverse())  // newest first: top left; only the year you picked
   const s = $derived(stats(list))
@@ -28,7 +29,6 @@
   const finding = $derived(insight(room.id, yFilms(), sel.year !== 'all' && sel.year))
   // the guess before the finding: higher or lower than the rest of the diary (null when the gap is too small to ask)
   const guess = $derived(guessFor(room.id, yFilms()))
-  let answer = $state(null)
   const mirror = room.id === 'mirror'
   // "AGAIN" written fast in lipstick: the letters are hand-shaped strokes (uneven size, leaning, the baseline climbing),
   // drawn as a thick waxy pass that skips in places, a second offset pass, and thin bright streaks where the wax
@@ -129,7 +129,7 @@
 {/snippet}
 
 <!-- the intertitle once the door is open: black, like the end credits, the room's finding (lib/Intertitle.svelte) -->
-<Intertitle {card} role="{room.name} · {room.genre} · {list.length} {list.length === 1 ? 'film' : 'films'}" {finding} {guess} {answer} onanswer={a => answer = a} />
+<Intertitle {card} role="{room.name} · {room.genre} · {list.length} {list.length === 1 ? 'film' : 'films'}" {finding} {guess} {answer} {onanswer} {onenter} />
 {#if stairs === 'flat'}<Hallway {room} a={walk} {index} {mirror} />{:else}<Stairs {room} a={walk} dir={stairs} />{/if}
 <!-- the mirror has no door: the corridor ends at it and you step up close, so it fades in instead of opening -->
 <div class="room grain" class:hall={mirror} style:--tint={room.tint} style:--lamp={room.lamp}
@@ -148,15 +148,6 @@
       {#if s.worst && s.n > 3}<div><dt>dimmest</dt><dd>{s.worst.t}</dd></div>{/if}
     </dl>
   </header>
-
-  <!-- the other rooms and the garden, one tap away: leaving a room never means scrolling through the next one -->
-  <nav class="exits" aria-label="Go to another room">
-    {#each exits as e}
-      {#if e.id === room.id}<span class="here" style:--lamp={e.lamp} aria-current="true">{e.name}</span>
-      {:else}<button style:--lamp={e.lamp} onclick={() => onexit?.(e)}>{e.name}</button>{/if}
-    {/each}
-    <button class="plan" onclick={() => onplan?.()}>House plan</button>
-  </nav>
 
   <div class="walls" class:glass={mirror} bind:clientHeight={wallsH} style:transform="translate({mx * 7}px, {my * 5}px)">
     {@render wall(false)}
@@ -196,11 +187,6 @@
   dl { display: flex; gap: 26px; margin: 0; flex-wrap: wrap; }
   dt { color: var(--mute); font-size: 12px; }
   dd { margin: 0; font-size: 15px; max-width: 18ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .exits { position: relative; z-index: 2; display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; max-width: 1240px; width: 100%; margin: 0 auto; }
-  .exits button, .exits .here { font: 12px var(--mono); letter-spacing: 0.04em; padding: 6px 10px; min-height: 32px; background: #000b; color: #e7e2d6; border: 0; border-left: 3px solid var(--lamp); cursor: pointer; }
-  .exits button:hover, .exits button:focus-visible { background: #1b2a7a; color: #fff; outline: none; }
-  .exits .here { color: #fff; box-shadow: inset 0 0 0 1px var(--lamp); cursor: default; }
-  .exits .plan { border-left-color: #f2a0b8; color: #f2a0b8; }
   .walls { position: relative; z-index: 1; flex: 1; overflow: hidden; display: flex; flex-direction: column; justify-content: center; gap: 0; min-height: 0; }
   .wall { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; gap: 16px 12px; padding-top: 10px; max-width: 1240px; margin: 0 auto; }
   .frame { position: relative; width: var(--w); aspect-ratio: 2 / 3; border: 3px solid #241c17; padding: 6px; cursor: pointer;

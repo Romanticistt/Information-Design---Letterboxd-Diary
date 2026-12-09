@@ -5,15 +5,21 @@ import { roomPhase, CARD, DOOR } from '../src/lib/walk.js'
 import { isSeen, toggleSeen, leaning, houseFilms, clearSeen } from '../src/lib/seen.svelte.js'
 
 describe('the guess before a room', () => {
-  it('is only asked when the gap is clear, and its answer matches the numbers', () => {
+  it('every room gets a question, and its answer matches the numbers', () => {
     for (const r of ROOMS) {
-      const L = films.filter(f => (r.id === 'mirror' ? f.rw : f.g === r.id) && f.r != null)
-      const rest = films.filter(f => !(r.id === 'mirror' ? f.rw : f.g === r.id) && f.r != null)
       const g = guessFor(r.id, films)
-      if (!g) continue
-      const a = L.reduce((s, f) => s + f.r, 0) / L.length, b = rest.reduce((s, f) => s + f.r, 0) / rest.length
-      expect(Math.abs(a - b)).toBeGreaterThanOrEqual(0.2)
-      expect(g.truth).toBe(a > b ? 'higher' : 'lower')
+      expect(g).not.toBeNull()
+      const inR = f => r.id === 'mirror' ? f.rw : f.g === r.id
+      if (g.kind === 'rating') {
+        const L = films.filter(f => inR(f) && f.r != null), rest = films.filter(f => !inR(f) && f.r != null)
+        const a = L.reduce((s, f) => s + f.r, 0) / L.length, b = rest.reduce((s, f) => s + f.r, 0) / rest.length
+        expect(Math.abs(a - b)).toBeGreaterThanOrEqual(0.2)
+        expect(g.truth).toBe(a > b ? 'higher' : 'lower')
+      } else {
+        const share = films.filter(inR).length / films.length
+        expect(g.truth).toBe(share > 1 / 8 ? 'higher' : 'lower')
+      }
+      expect(g.labels.higher).toBeTruthy()
     }
   })
   it('never speaks to the visitor as "you" about the diarist, and hints when a room is small', () => {
