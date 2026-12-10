@@ -38,7 +38,7 @@
   <Sound {act} mode={tapeMode} />
   <!-- the whole walk is one tape playing: a VHS on-screen display counts the scroll as running time (2:14:00, the length
        of Lost Highway), shows PLAY going forward, REW going back, PAUSE when you stop. Click it to rewind to the start -->
-  <button class="vhs" onclick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} aria-label="Rewind to the start">
+  <button class="vhs" onclick={() => seek(0)} aria-label="Rewind to the start">
     <span class="mode">{tapeMode === 'rew' ? '◀◀ REW' : tapeMode === 'ff' ? '▶▶ FF' : tapeMode === 'pause' ? '❚❚ PAUSE' : '▶ PLAY'}</span>
     <span class="tc">{now}</span>
   </button>
