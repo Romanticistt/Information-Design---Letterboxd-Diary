@@ -139,17 +139,18 @@ export function guessFor(id, all) {
   const L = all.filter(f => inRoom(f) && f.r != null), rest = all.filter(f => !inRoom(f) && f.r != null)
   const small = L.length < SMALL
   const hint = small ? ' Few films, so a hint, not a pattern.' : ''
+  const name = (ROOMS.find(r => r.id === id)?.name ?? 'room').toLowerCase()
   if (L.length >= 4 && rest.length >= 4) {
     const a = mean(L.map(f => f.r)), b = mean(rest.map(f => f.r)), d = a - b
-    if (Math.abs(d) >= 0.2) return { kind: 'rating', q: 'Do they rate this room higher or lower than the rest of the diary?', truth: d > 0 ? 'higher' : 'lower',
-      labels: { higher: 'Higher', lower: 'Lower' }, reveal: `Here they average ${a.toFixed(1)} stars; everywhere else, ${b.toFixed(1)}.${hint}` }
+    if (Math.abs(d) >= 0.2) return { kind: 'rating', q: `Are they kinder or harsher with the ${name} than with the rest of the house?`, truth: d > 0 ? 'higher' : 'lower',
+      labels: { higher: 'Kinder', lower: 'Harsher' }, reveal: `Here they average ${a.toFixed(1)} stars; everywhere else, ${b.toFixed(1)}.${hint}` }
   }
   // the genre rooms share the diary: an even share is one room in eight
   const genreRooms = ROOMS.filter(r => r.id !== 'mirror').length
   const share = all.filter(inRoom).length / all.length, even = 1 / genreRooms
   if (!all.length) return null
-  return { kind: 'share', q: 'Is this room bigger or smaller than an even share of the diary?', truth: share > even ? 'higher' : 'lower',
-    labels: { higher: 'Bigger', lower: 'Smaller' }, reveal: `${all.filter(inRoom).length} of ${all.length} films, ${Math.round(share * 100)}%. An even share is ${Math.round(even * 100)}%.${hint}` }
+  return { kind: 'share', q: `Is the ${name} crowded, with more than its fair share of the diary, or quiet?`, truth: share > even ? 'higher' : 'lower',
+    labels: { higher: 'Crowded', lower: 'Quiet' }, reveal: `${all.filter(inRoom).length} of ${all.length} films, ${Math.round(share * 100)}%. An even share is ${Math.round(even * 100)}%.${hint}` }
 }
 
 // the quiz before every other scene (the hall calendar, the workshop, the screening room, the balcony and the four
@@ -165,37 +166,37 @@ export function sceneQuiz(id, all) {
     const days = new Set(all.map(f => f.d)).size
     const first = Math.min(...all.map(f => Date.parse(f.d))), last = Math.max(...all.map(f => Date.parse(f.d)))
     const span = Math.round((last - first) / 864e5) + 1, share = days / span
-    return yesNo(`Did they log a film on more than one day in four?`, share > 0.25, `A film on ${days} of the ${span} days between the first and the last, ${pc(share)}.`, 'The hall calendar')
+    return yesNo('Are they a daily diarist? More than one day in four has a film in it.', share > 0.25, `A film on ${days} of the ${span} days between the first and the last, ${pc(share)}.`, 'The hall calendar')
   }
   if (id === 'workshop') {
     const rated = new Set(all.filter(f => f.r != null).map(f => f.t + '|' + f.y))
     const open = all.filter(f => f.r == null && !rated.has(f.t + '|' + f.y)).length
-    return yesNo('Is more than one film in ten still waiting for its stars?', open / n > 0.1, `${open} of ${n} films never got their stars, ${pc(open / n)}.`, 'The workshop')
+    return yesNo('Do one film in ten leave the workshop with no stars at all?', open / n > 0.1, `${open} of ${n} films never got their stars, ${pc(open / n)}.`, 'The workshop')
   }
   if (id === 'cinema') {
     const c = all.filter(f => f.tags.includes('cinema')).length
-    return yesNo('Is more than half of their films watched at the cinema?', c / n > 0.5, `${c} of ${n} films were seen in a cinema, ${pc(c / n)}. The rest were at home.`, 'The screening room')
+    return yesNo('Do they mostly watch films in a cinema, the red seats, rather than at home?', c / n > 0.5, `${c} of ${n} films were seen in a cinema, ${pc(c / n)}. The rest were at home.`, 'The screening room')
   }
   if (id === 'balcony') {
     const countries = new Set(all.flatMap(f => f.cs ?? [])).size
-    return yesNo('Do their films come from more than ten countries?', countries > 10, `The films were made in ${countries} countries.`, 'The balcony')
+    return yesNo('Has their diary been to more than ten countries?', countries > 10, `The films were made in ${countries} countries.`, 'The balcony')
   }
   if (id === 'pool') {
     const d = all.filter(f => f.r != null && f.avg).map(f => f.r - f.avg)
     const m = d.reduce((s, x) => s + x, 0) / Math.max(1, d.length)
-    return yesNo('Do they rate films higher than Letterboxd does on average?', m > 0, `On average ${Math.abs(m).toFixed(1)} stars ${m > 0 ? 'above' : 'below'} the Letterboxd average, over ${d.length} rated films.`, 'The pool')
+    return yesNo('Do they dive in generously: higher stars than the Letterboxd crowd, on average?', m > 0, `On average ${Math.abs(m).toFixed(1)} stars ${m > 0 ? 'above' : 'below'} the Letterboxd average, over ${d.length} rated films.`, 'The pool')
   }
   if (id === 'sky') {
     const people = sky.people?.length ?? 0
-    return yesNo('Is there a constellation for more than a hundred people?', people > 100, `${people} people are in the sky, each one a constellation of their films.`, 'The sky')
+    return yesNo('Is the sky full? Are there more than a hundred people up there?', people > 100, `${people} people are in the sky, each one a constellation of their films.`, 'The sky')
   }
   if (id === 'tree') {
     const y4 = all.filter(f => f.d.startsWith('2024')).length, y5 = all.filter(f => f.d.startsWith('2025')).length
-    return yesNo('Did they watch more films in 2024 than in 2025?', y4 > y5, `${y4} films in 2024, ${y5} in 2025.`, 'The tree')
+    return yesNo('Did they watch more in 2024 than in 2025? Are the branches still growing?', y4 > y5, `${y4} films in 2024, ${y5} in 2025.`, 'The tree')
   }
   if (id === 'garden') {
     const w = watchlist.length
-    return yesNo('Is the watchlist longer than the diary?', w > n, `${w} films are waiting on the watchlist. The diary has ${n} entries.`, 'The garden')
+    return yesNo('Is the to-watch pile taller than the diary itself?', w > n, `${w} films are waiting on the watchlist. The diary has ${n} entries.`, 'The garden')
   }
   return null
 }
