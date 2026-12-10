@@ -1,6 +1,7 @@
 <script>
   // The quiz before a scene. It comes up when the walk reaches the scene (App.svelte holds the scroll there) and stays
-  // until the visitor answers. Then the verdict and the reveal show, and "Go in" carries on into the scene.
+  // until the visitor answers. Then the verdict and the reveal show, and "Go in" carries on into the scene. Nothing
+  // moves on by itself: the reveal stays up as long as the visitor wants to read it.
   let { q = null, title = '', answer = null, onanswer = null, onenter = null } = $props()
   const labels = $derived(q?.labels ?? { higher: 'Yes', lower: 'No' })
 </script>
@@ -33,7 +34,7 @@
   .kick { font: 12px var(--mono); letter-spacing: 0.2em; text-transform: uppercase; color: #a39b8e; margin: 0 0 14px; }
   .say { font-family: var(--serif); font-size: clamp(24px, 3vw, 36px); line-height: 1.3; color: var(--ink); margin: 0; }
   .verdict { font-family: var(--script); font-size: clamp(28px, 3.4vw, 40px); color: var(--pink); margin: 0 0 12px; }
-  .reveal { font-family: var(--mono); font-size: 13px; line-height: 1.5; color: #a39b8e; margin: 0; }
+  .reveal { font-family: var(--serif); font-size: clamp(20px, 2.4vw, 28px); line-height: 1.35; color: var(--ink); margin: 0; }
   .choices { display: flex; gap: 12px; justify-content: center; align-items: center; margin-top: 28px; }
   .choices button { font: 700 14px var(--mono); letter-spacing: 0.12em; text-transform: uppercase; color: #120e0c; background: var(--pink); border: 0; padding: 12px 24px; min-height: 44px; cursor: pointer; }
   .choices button:hover, .choices button:focus-visible { background: #fff; outline: 2px solid var(--pink); outline-offset: 3px; }

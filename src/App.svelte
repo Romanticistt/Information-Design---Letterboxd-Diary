@@ -86,7 +86,6 @@
   // (a 2px allowance: the walk can stop a fraction of a pixel short of the entry, and that still counts as there)
   const activeQuiz = $derived(QUIZ_IDS.find(id => { const e = entryOf(id); return e != null && !hasQuizzed(id) && y >= e - 2 && y < e + windowOf(id) && quizFor(id) }) ?? null)
   let quiz = $state({ id: null, answer: null, passed: false })
-  let quizTimer
   // a new visit to a scene starts its quiz afresh, so every time you enter a scene the question comes up again. An
   // unanswered quiz keeps holding the walk, even if a fast scroll goes past its window: only going back above its entry
   // (or a jump, which is not held) lets it go
@@ -115,18 +114,15 @@
     quiz = { ...quiz, answer: a }
     const id = quiz.id
     markQuizzed(id)
-    clearTimeout(quizTimer)
-    // after the reveal the walk carries on by itself if the visitor waits
-    quizTimer = setTimeout(() => enterScene(id), 4000)
   }
   // the walk goes on into the scene: a room's card lifts and the room opens; another scene simply starts
   function enterScene(id = quiz.id) {
-    clearTimeout(quizTimer)
     if (!id || quiz.id !== id || quiz.answer == null || quiz.passed) return
     const e = entryOf(id)
     quiz = { ...quiz, passed: true }
     if (e == null) return
-    const top = isRoom(id) ? cardOf(id).s + cardOf(id).c + 6 : e + 0.25 * vh
+    // a room: the card comes up to where its finding is fully readable, and stays there until the visitor scrolls on
+    const top = isRoom(id) ? cardOf(id).s + 0.3 * cardOf(id).c : e + 0.25 * vh
     window.scrollTo({ top, behavior: 'smooth' })
   }
   const gardenTop = $derived(CHAPTERS.find(c => c.id === 'garden')?.top ?? null)
@@ -139,7 +135,7 @@
   let leave = $state(null)
   $effect(() => {
     const cur = sceneAt
-    if (lastScene && cur !== lastScene && !tape.seeking) untrack(() => { leave = { from: lastScene, to: cur, n: Date.now() } })
+    if (lastScene && cur !== lastScene && !tape.seeking) untrack(() => { leave = { from: lastScene, to: cur, n: Date.now(), at: y } })
     lastScene = cur
   })
   // where a room's walk starts: just inside the door, so its guess is on screen (the card is the first fifth of it)
@@ -227,7 +223,7 @@
 <svelte:window bind:scrollY={y} bind:innerHeight={vh} bind:innerWidth={vw} onpointermove={look} />
 
 <TapeBar {y} {vh} chapters={CHAPTERS} {chapterId} soundAct={creditsOn && pC >= CREDITS.director[0] ? 'credits' : null} />
-{#key leave?.n}{#if leave}<LeavePrompt from={nameOf(leave.from)} to={nameOf(leave.to)} outside={leave.to != null} onwalk={() => leave = null} onmenu={() => { leave = null; if (menuTop != null) seek(menuTop) }} onoutside={() => { leave = null; if (gardenTop != null) seek(gardenTop) }} />{/if}{/key}
+{#key leave?.n}{#if leave}<LeavePrompt from={nameOf(leave.from)} to={nameOf(leave.to)} outside={leave.to != null} {y} startY={leave.at} {vh} onwalk={() => leave = null} onmenu={() => { leave = null; if (menuTop != null) seek(menuTop) }} onoutside={() => { leave = null; if (gardenTop != null) seek(gardenTop) }} />{/if}{/key}
 <!-- the quiz before a scene: the walk waits here until it is answered (lib/Quiz.svelte) -->
 <Quiz q={quizData} title={quiz.id ? titleOf(quiz.id) : ''} answer={quiz.answer} onanswer={answerQuiz} onenter={() => enterScene()} />
 <!-- the house plan: from the hall on, every room and the garden can be picked directly; hidden at the end titles -->
@@ -257,7 +253,7 @@
 <!-- the entrance hall: the year you picked, day by day, before the first room -->
 <!-- the menu after the tape: every scene of the walk as a button, Start to go on with the tour, and the film picker -->
 <section class="scene" style:height="{HEIGHT.menu}vh" bind:this={els.menu} id="menu">
-  <div class="stage"><DvdMenu p={prog('menu')} chapters={CHAPTERS} onstart={() => off.calendar && seek(off.calendar[0])} onpick={c => seek(c.top)} /></div>
+  <div class="stage"><DvdMenu chapters={CHAPTERS} onstart={() => off.calendar && seek(off.calendar[0])} onpick={c => seek(c.top)} /></div>
 </section>
 <section class="scene" style:height="{HEIGHT.calendar}vh" bind:this={els.calendar} id="calendar">
   <div class="stage"><Calendar p={prog('calendar')} {vw} {vh} onopen={f => open = f} /></div>
