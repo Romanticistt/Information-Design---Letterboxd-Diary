@@ -359,6 +359,8 @@
     </div>
   </div>
 </section>
+<!-- right after "The house remembers.": the films the visitor has tapped as seen, and the room their taps lean toward (lib/You.svelte) -->
+<You />
 <div class="roll" bind:this={els.findings}><Findings /></div>
 <!-- after the credits the road's question comes back, written by the same hand: the film doesn't answer it, the credits
      just did. Two lines, each revealed left to right in turn, like the opening title card -->
@@ -370,8 +372,6 @@
     </div>
   </div>
 </section>
-<!-- the visitor's own page: the films they have tapped as seen, and the room their taps lean toward (lib/You.svelte) -->
-<You />
 <!-- after the question the lights come on: every film in the house, searchable -->
 <div bind:this={els.closet} id="closet"><Closet onopen={f => open = f} /></div>
 <footer>A house of genres · built from a personal Letterboxd export · November 2026</footer>

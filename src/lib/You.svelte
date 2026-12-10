@@ -10,10 +10,11 @@
 <section class="you" id="you">
   <div class="you-card">
     <p class="kick">You, in this house</p>
-    <h2>You and they have both seen {n} {n === 1 ? 'film' : 'films'}.</h2>
     {#if n === 0}
+      <h2>You and they have no films in common yet.</h2>
       <p class="line">Pick one from the menu at the start, or tap <em>I have seen this too</em> in a room.</p>
     {:else}
+      <h2>You and they have both seen {n} {n === 1 ? 'film' : 'films'}.</h2>
       <p class="line">Out of their {total} films in this house.</p>
     {/if}
     {#if lean}

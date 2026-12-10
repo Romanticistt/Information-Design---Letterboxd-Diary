@@ -1,14 +1,10 @@
-// The visitor's own "I've seen this" taps. They live only in this browser (localStorage), are never sent anywhere,
-// and are keyed by title and year, the same way the diary identifies a film.
+// The visitor's own "I've seen this" taps. They live in memory for this visit only (a reload clears them), are never
+// sent anywhere, and are keyed by title and year, the same way the diary identifies a film.
 import { films, ROOMS } from './rooms.js'
 
-const KEY = 'house-of-genres-seen'
 const key = f => f.t + '|' + f.y
 
-function load() {
-  try { return new Set(JSON.parse(localStorage.getItem(KEY) ?? '[]')) } catch { return new Set() }
-}
-export const seen = $state({ keys: load() })
+export const seen = $state({ keys: new Set() })
 
 export function isSeen(f) {
   return !!f && seen.keys.has(key(f))
@@ -17,12 +13,10 @@ export function toggleSeen(f) {
   const next = new Set(seen.keys)
   next.has(key(f)) ? next.delete(key(f)) : next.add(key(f))
   seen.keys = next
-  try { localStorage.setItem(KEY, JSON.stringify([...next])) } catch { /* private mode: the taps last for this visit only */ }
 }
 
 export function clearSeen() {
   seen.keys = new Set()
-  try { localStorage.removeItem(KEY) } catch { /* nothing was stored */ }
 }
 
 // every film in the house once, by title and year (a film watched twice counts once)

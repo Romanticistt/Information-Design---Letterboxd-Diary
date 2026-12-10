@@ -137,8 +137,8 @@ src/
   lib/DvdMenu.svelte      the menu after the tape: every scene as a button, Start, and the film picker
   lib/Quiz.svelte         the quiz before every scene: the walk waits there until it is answered
   lib/LeavePrompt.svelte  asked once the walk has left a scene: on to the next, go outside, or somewhere else
-  lib/quizzed.svelte.js   which scene quizzes the visitor has answered (kept in this browser; a quiz is asked once)
-  lib/seen.svelte.js      the visitor's own "I have seen this" taps (this browser only), and the room they lean toward
+  lib/quizzed.svelte.js   which scene quizzes the visitor has answered this visit (in memory; a reload asks them again)
+  lib/seen.svelte.js      the visitor's own "I have seen this" taps (this visit only; a reload clears them), and the room they lean toward
   lib/You.svelte          the end card: how many of the diarist's films the visitor has seen too
 scripts/
   build_data.py           export CSVs + Letterboxd snapshots -> src/data.json (people made anonymous)
