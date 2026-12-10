@@ -82,7 +82,7 @@
   @keyframes roll { to { transform: translateY(124vh); } }
   @keyframes jitter { 50% { transform: translateX(3px); } }
   @media (prefers-reduced-motion: reduce) { .tracking .band, .tracking .lines { animation: none; } .tracking .band { top: 40vh; } .tracking.on { opacity: 0.5; } }
-  nav { position: fixed; top: 0; left: 0; right: 0; z-index: 20; display: flex; justify-content: space-between; align-items: center;
+  nav { position: fixed; top: 0; left: 0; right: 0; z-index: 62; display: flex; justify-content: space-between; align-items: center;
     gap: 16px; padding: 12px max(4vw, 16px); background: linear-gradient(#0a0909e6, #0a090900); }
   nav button { background: none; border: 0; cursor: pointer; padding: 6px 4px; min-height: 36px; }
   .floors .years button { min-height: 0; }
