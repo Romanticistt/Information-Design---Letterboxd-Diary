@@ -126,6 +126,8 @@
     window.scrollTo({ top, behavior: 'smooth' })
   }
   const gardenTop = $derived(CHAPTERS.find(c => c.id === 'garden')?.top ?? null)
+  // "Go outside" from the leave prompt takes the visitor to the house with every light on (fully lit, outside walk)
+  const lightsTop = $derived(off.outro ? at('outro', V(52)) : null)
   const menuTop = $derived(off.menu ? off.menu[0] : null)
   // leaving a scene: once the walk goes on from one scene into another, ask where to now (lib/LeavePrompt.svelte)
   const SCENES = [...ROOMS.map(r => r.id), 'workshop', 'cinema', 'balcony']
@@ -223,7 +225,7 @@
 <svelte:window bind:scrollY={y} bind:innerHeight={vh} bind:innerWidth={vw} onpointermove={look} />
 
 <TapeBar {y} {vh} chapters={CHAPTERS} {chapterId} soundAct={creditsOn && pC >= CREDITS.director[0] ? 'credits' : null} />
-{#key leave?.n}{#if leave}<LeavePrompt from={nameOf(leave.from)} to={nameOf(leave.to)} outside={leave.to != null} {y} startY={leave.at} {vh} onwalk={() => leave = null} onmenu={() => { leave = null; if (menuTop != null) seek(menuTop) }} onoutside={() => { leave = null; if (gardenTop != null) seek(gardenTop) }} />{/if}{/key}
+{#key leave?.n}{#if leave}<LeavePrompt from={nameOf(leave.from)} to={nameOf(leave.to)} outside={leave.to != null} {y} startY={leave.at} {vh} onwalk={() => leave = null} onmenu={() => { leave = null; if (menuTop != null) seek(menuTop) }} onoutside={() => { leave = null; if (lightsTop != null) seek(lightsTop) }} />{/if}{/key}
 <!-- the quiz before a scene: the walk waits here until it is answered (lib/Quiz.svelte) -->
 <Quiz q={quizData} title={quiz.id ? titleOf(quiz.id) : ''} answer={quiz.answer} onanswer={answerQuiz} onenter={() => enterScene()} />
 <!-- the house plan: from the hall on, every room and the garden can be picked directly; hidden at the end titles -->
