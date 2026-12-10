@@ -1,31 +1,29 @@
 <script>
-  // Asked once the walk has left a scene: where to now? It does not stop the scroll. The visitor can carry on to the
-  // scene the walk is in, go to somewhere else (the menu), or go outside. It stays until they choose or walk on.
-  let { from = '', to = null, outside = true, y = 0, startY = 0, vh = 800, onwalk, onmenu, onoutside } = $props()
-  // it stays until the visitor chooses, dismisses it, or has walked on more than a screen from where they left
-  $effect(() => { if (Math.abs(y - startY) > 1.2 * vh) onwalk?.() })
+  // Shown once the walk leaves a scene: a slim bar along the bottom, not a box. It does not stop the scroll; it is gone
+  // once the visitor enters the next room (App.svelte decides when). Choices: the next room, outside, the menu, or close.
+  let { from = '', to = null, outside = true, onnext, onmenu, onoutside, onclose } = $props()
 </script>
 
-<div class="leave" role="dialog" aria-label="Where next?">
-  <p class="said">You have left the {from}.</p>
-  <p class="ask">Where to now?</p>
+<div class="leave" role="region" aria-label="Where next?">
+  <p class="said">Left the {from}.</p>
   <div class="choices">
-    {#if to}<button onclick={() => onwalk?.()}>On to the {to}</button>{/if}
-    {#if outside && to}<button class="alt" onclick={() => onoutside?.()}>Go outside</button>{/if}
-    <button class="alt" onclick={() => onmenu?.()}>Somewhere else</button>
-    <button class="skip" onclick={() => onwalk?.()}>keep walking</button>
+    {#if to}<button class="next" onclick={() => onnext?.()}>On to the {to}</button>{/if}
+    {#if outside}<button onclick={() => onoutside?.()}>Go outside</button>{/if}
+    <button onclick={() => onmenu?.()}>Somewhere else</button>
   </div>
+  <button class="close" aria-label="Close" onclick={() => onclose?.()}>×</button>
 </div>
 
 <style>
-  .leave { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 55; width: min(560px, calc(100vw - 32px)); background: #0a0b11f2; border: 1px solid #f2a0b866;
-    padding: 16px 18px; text-align: center; box-shadow: 0 20px 50px -10px #000; animation: rise 0.4s ease-out; }
-  @keyframes rise { from { opacity: 0; transform: translate(-50%, 12px); } to { opacity: 1; transform: translate(-50%, 0); } }
-  .said { margin: 0; font: 13px var(--mono); letter-spacing: 0.14em; text-transform: uppercase; color: #a39b8e; }
-  .ask { margin: 4px 0 14px; font-family: var(--serif); font-size: 30px; color: var(--pink); }
+  .leave { position: fixed; left: 0; right: 0; bottom: 0; z-index: 55; display: flex; align-items: center; justify-content: center; gap: 14px; flex-wrap: wrap;
+    padding: 14px 56px 14px 18px; background: linear-gradient(#0000, #05060acc 40%); color: #e7e2d6; font: 13px var(--mono); animation: rise 0.25s ease-out; }
+  @keyframes rise { from { opacity: 0; } to { opacity: 1; } }
+  .said { margin: 0; color: #a39b8e; letter-spacing: 0.06em; }
   .choices { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
-  .choices button { font: 15px var(--mono); color: #120e0c; background: var(--pink); border: 0; padding: 12px 18px; min-height: 48px; cursor: pointer; }
-  .choices button:hover, .choices button:focus-visible { background: #fff; outline: 2px solid var(--pink); outline-offset: 2px; }
-  .choices .alt { background: none; color: #e7e2d6; border: 1px solid #5a5148; }
-  .choices .skip { background: none; color: #a39b8e; border: 0; text-decoration: underline; }
+  .choices button { font: 13px var(--mono); color: #e7e2d6; background: none; border: 1px solid #5a5148; padding: 8px 12px; min-height: 40px; cursor: pointer; }
+  .choices button:hover, .choices button:focus-visible { border-color: var(--pink); color: #fff; outline: none; }
+  .choices .next { background: var(--pink); border-color: var(--pink); color: #120e0c; }
+  .choices .next:hover, .choices .next:focus-visible { background: #fff; border-color: #fff; color: #120e0c; }
+  .close { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); font: 20px var(--mono); line-height: 1; color: #a39b8e; background: none; border: 0; width: 36px; height: 36px; cursor: pointer; }
+  .close:hover, .close:focus-visible { color: #fff; }
 </style>

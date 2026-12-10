@@ -129,17 +129,24 @@
   // "Go outside" from the leave prompt takes the visitor to the house with every light on (fully lit, outside walk)
   const lightsTop = $derived(off.outro ? at('outro', V(52)) : null)
   const menuTop = $derived(off.menu ? off.menu[0] : null)
-  // leaving a scene: once the walk goes on from one scene into another, ask where to now (lib/LeavePrompt.svelte)
+  // leaving a scene (lib/LeavePrompt.svelte): from the last screen of a scene until the next room's door opens. Shown once
+  // per scene left; it is not shown inside a room, and a jump (the index, the menu) clears it
   const SCENES = [...ROOMS.map(r => r.id), 'workshop', 'cinema', 'balcony']
   const sceneAt = $derived(SCENES.find(id => off[id] && y >= off[id][0] && y < off[id][0] + off[id][1]) ?? null)
   const nameOf = id => id ? (isRoom(id) ? ROOMS.find(r => r.id === id).name : (CHAPTERS.find(c => c.id === id)?.name ?? '')) : null
-  let lastScene = null
-  let leave = $state(null)
-  $effect(() => {
-    const cur = sceneAt
-    if (lastScene && cur !== lastScene && !tape.seeking) untrack(() => { leave = { from: lastScene, to: cur, n: Date.now(), at: y } })
-    lastScene = cur
+  let leftDone = $state(null)
+  const leaving = $derived.by(() => {
+    for (let i = 0; i < SCENES.length; i++) {
+      const id = SCENES[i], o = off[id]
+      if (!o) continue
+      const end = o[0] + o[1], next = SCENES[i + 1] ?? null
+      const enterAt = next && off[next] ? (isRoom(next) ? cardOf(next).s : end + vh) : end + vh
+      if (y >= end - vh && y < enterAt && !tape.seeking) return { from: id, to: next && off[next] ? next : null }
+    }
+    return null
   })
+  const leave = $derived(leaving && leaving.from !== leftDone ? leaving : null)
+  function leaveDone() { leftDone = leaving?.from ?? leftDone }
   // where a room's walk starts: just inside the door, so its guess is on screen (the card is the first fifth of it)
   const roomTop = id => cardOf(id).s
 
@@ -225,7 +232,7 @@
 <svelte:window bind:scrollY={y} bind:innerHeight={vh} bind:innerWidth={vw} onpointermove={look} />
 
 <TapeBar {y} {vh} chapters={CHAPTERS} {chapterId} soundAct={creditsOn && pC >= CREDITS.director[0] ? 'credits' : null} />
-{#key leave?.n}{#if leave}<LeavePrompt from={nameOf(leave.from)} to={nameOf(leave.to)} outside={leave.to != null} {y} startY={leave.at} {vh} onwalk={() => leave = null} onmenu={() => { leave = null; if (menuTop != null) seek(menuTop) }} onoutside={() => { leave = null; if (lightsTop != null) seek(lightsTop) }} />{/if}{/key}
+{#if leave}<LeavePrompt from={nameOf(leave.from)} to={nameOf(leave.to)} outside={true} onnext={() => { leaveDone(); if (leave.to) go(leave.to) }} onmenu={() => { leaveDone(); if (menuTop != null) seek(menuTop) }} onoutside={() => { leaveDone(); if (lightsTop != null) seek(lightsTop) }} onclose={leaveDone} />{/if}
 <!-- the quiz before a scene: the walk waits here until it is answered (lib/Quiz.svelte) -->
 <Quiz q={quizData} title={quiz.id ? titleOf(quiz.id) : ''} answer={quiz.answer} onanswer={answerQuiz} onenter={() => enterScene()} />
 <!-- the house plan: from the hall on, every room and the garden can be picked directly; hidden at the end titles -->
