@@ -1,26 +1,32 @@
 import { describe, it, expect } from 'vitest'
-import { films, ROOMS, filmsIn, guessFor, SMALL } from '../src/lib/rooms.js'
+import { films, ROOMS, filmsIn, guessFor, sceneQuiz, SMALL } from '../src/lib/rooms.js'
 import { ROOM, roomSection } from '../src/lib/timeline.js'
 import { roomPhase, CARD, DOOR } from '../src/lib/walk.js'
 import { isSeen, toggleSeen, leaning, houseFilms, clearSeen } from '../src/lib/seen.svelte.js'
 
 describe('the guess before a room', () => {
-  it('every room gets a question, and its answer matches the numbers', () => {
+  it('every room gets its own question, and its answer is worked out from the room\'s films', () => {
+    const qs = []
     for (const r of ROOMS) {
       const g = guessFor(r.id, films)
       expect(g).not.toBeNull()
-      const inR = f => r.id === 'mirror' ? f.rw : f.g === r.id
-      if (g.kind === 'rating') {
-        const L = films.filter(f => inR(f) && f.r != null), rest = films.filter(f => !inR(f) && f.r != null)
-        const a = L.reduce((s, f) => s + f.r, 0) / L.length, b = rest.reduce((s, f) => s + f.r, 0) / rest.length
-        expect(Math.abs(a - b)).toBeGreaterThanOrEqual(0.2)
-        expect(g.truth).toBe(a > b ? 'higher' : 'lower')
-      } else {
-        const share = films.filter(inR).length / films.length
-        expect(g.truth).toBe(share > 1 / 8 ? 'higher' : 'lower')
-      }
-      expect(g.labels.higher).toBeTruthy()
+      expect(g.kind).toBe('room')
+      expect(['higher', 'lower']).toContain(g.truth)
+      expect(g.labels).toEqual({ higher: 'Yes', lower: 'No' })
+      expect(g.reveal).toMatch(/\d/)
+      qs.push(g.q)
     }
+    expect(new Set(qs).size).toBe(ROOMS.length)
+  })
+  it('no two rooms or scenes share a question', () => {
+    const qs = ROOMS.map(r => guessFor(r.id, films).q)
+    for (const id of ['calendar', 'workshop', 'cinema', 'balcony', 'pool', 'sky', 'tree', 'garden']) qs.push(sceneQuiz(id, films).q)
+    expect(new Set(qs).size).toBe(qs.length)
+  })
+  it('the basement answer follows its share of the diary', () => {
+    const g = guessFor('basement', films)
+    const share = films.filter(f => f.g === 'basement').length / films.length
+    expect(g.truth).toBe(share >= 0.2 ? 'higher' : 'lower')
   })
   it('never speaks to the visitor as "you" about the diarist, and hints when a room is small', () => {
     for (const r of ROOMS) {

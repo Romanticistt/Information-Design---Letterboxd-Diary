@@ -134,36 +134,63 @@ export function insight(id, all, yearMode, member = oneRoom) {
 // the rating: higher or lower than the rest of the diary, asked only when the gap is clear (0.2 stars or more). A room
 // without a clear gap gets the share question instead: bigger or smaller than an even share of the diary (1 of the 8
 // genre rooms). `truth` is the answer ('higher' or 'lower'), `labels` are the two buttons, `reveal` is what the page says.
-// each room asks in its own words (the answers are computed; these are only the questions)
-const ROOM_Q = {
-  living:  { rating: 'Are they kinder to the thrillers and crime in the living room than to the rest?', share: 'Is the living room crowded, or does it sit quiet?' },
-  kitchen: { rating: 'Do the comedies in the kitchen get kinder stars than the rest of the house?', share: 'Is the kitchen busy with comedies, or quiet?' },
-  basement:{ rating: 'Do the horror films in the basement get the kind stars, or the cold shoulder?', share: 'Is the basement crowded with horror, or does it stay quiet?' },
-  garage:  { rating: 'The garage is loud. Do its action films get kinder stars, or harsher?', share: 'Is the garage packed with action, or quiet?' },
-  bedroom: { rating: 'Do the romances in the bedroom get softer stars than everything else?', share: 'Is the bedroom full of romance, or quiet?' },
-  study:   { rating: 'Are the sci-fi and fantasy films in the study rated kindly, or harshly?', share: 'Is the study a crowded place of other worlds, or quiet?' },
-  nursery: { rating: 'The animations in the nursery: kinder stars than the rest of the house, or harsher?', share: 'Is the nursery crowded with animation, or quiet?' },
-  mirror:  { rating: 'The rewatches on the hallway mirror: are they rated kindly, or harshly?', share: 'Are the rewatches on the hallway mirror crowded, or quiet?' },
-  attic:   { rating: 'The mysteries and dramas up in the attic: kinder or harsher than the rest?', share: 'Is the attic crowded with mysteries, or quiet?' },
+// each room has its own question about its own films. The question is typed here; the answer is computed from the data
+// by `measure`, which returns { yes, reveal } (or null when there is nothing to measure).
+const pc = x => `${Math.round(x * 100)}%`
+const ROOM_QUIZ = {
+  living: { q: 'Do they rate their living-room films above the Letterboxd average?', measure: L => {
+    const d = L.filter(f => f.r != null && f.avg).map(f => f.r - f.avg)
+    if (!d.length) return null
+    const m = mean(d)
+    return { yes: m > 0, reveal: `On average ${Math.abs(m).toFixed(1)} stars ${m > 0 ? 'above' : 'below'} the Letterboxd average, over ${d.length} rated films.` }
+  } },
+  kitchen: { q: 'Are more than half the kitchen films from 2025 or later?', measure: L => {
+    const recent = L.filter(f => f.d >= '2025-01-01').length
+    return { yes: recent / L.length > 0.5, reveal: `${recent} of ${L.length} kitchen films, ${pc(recent / L.length)}, are from 2025 or later.` }
+  } },
+  basement: { q: 'Is the basement a fifth of the whole diary, or more?', measure: (L, all) => ({
+    yes: L.length / all.length >= 0.2, reveal: `${L.length} of ${all.length} films, ${pc(L.length / all.length)}.` }) },
+  garage: { q: 'Does one garage film in four get fewer than three stars?', measure: L => {
+    const rated = L.filter(f => f.r != null)
+    if (!rated.length) return null
+    const low = rated.filter(f => f.r < 3).length
+    return { yes: low / rated.length > 0.25, reveal: `${low} of ${rated.length} rated garage films, ${pc(low / rated.length)}, got under three stars.` }
+  } },
+  bedroom: { q: 'Do they watch their romances mostly at weekends?', measure: L => {
+    const weekend = L.filter(f => { const day = new Date(f.d + 'T12:00:00').getDay(); return day === 0 || day === 6 }).length
+    return { yes: weekend / L.length > 0.5, reveal: `${weekend} of ${L.length} romances were watched on a Saturday or Sunday, ${pc(weekend / L.length)}.` }
+  } },
+  study: { q: 'Are more than a quarter of the study films from before 2010?', measure: L => {
+    const old = L.filter(f => f.y < 2010).length
+    return { yes: old / L.length > 0.25, reveal: `${old} of ${L.length} study films, ${pc(old / L.length)}, came out before 2010.` }
+  } },
+  nursery: { q: 'Does almost half the nursery have five stars?', measure: L => {
+    const rated = L.filter(f => f.r != null)
+    if (!rated.length) return null
+    const five = rated.filter(f => f.r === 5).length
+    return { yes: five / rated.length >= 0.4, reveal: `${five} of ${rated.length} rated nursery films have five stars, ${pc(five / rated.length)}.` }
+  } },
+  mirror: { q: 'Do they go back to more than one film in five?', measure: (L, all) => {
+    const rw = all.filter(f => f.rw).length
+    return { yes: rw / all.length > 0.2, reveal: `${rw} of ${all.length} films are rewatches, ${pc(rw / all.length)}.` }
+  } },
+  attic: { q: 'Is a third of the attic five stars?', measure: L => {
+    const rated = L.filter(f => f.r != null)
+    if (!rated.length) return null
+    const five = rated.filter(f => f.r === 5).length
+    return { yes: five / rated.length >= 1 / 3, reveal: `${five} of ${rated.length} rated attic films, ${pc(five / rated.length)}, have five stars.` }
+  } },
 }
 
 export function guessFor(id, all) {
+  const Q = ROOM_QUIZ[id]
   const inRoom = f => id === 'mirror' ? f.rw : f.g === id
-  const L = all.filter(f => inRoom(f) && f.r != null), rest = all.filter(f => !inRoom(f) && f.r != null)
-  const small = L.length < SMALL
-  const hint = small ? ' Few films, so a hint, not a pattern.' : ''
-  const Q = ROOM_Q[id] ?? { rating: 'Do they rate this room kindly?', share: 'Is this room crowded, or quiet?' }
-  if (L.length >= 4 && rest.length >= 4) {
-    const a = mean(L.map(f => f.r)), b = mean(rest.map(f => f.r)), d = a - b
-    if (Math.abs(d) >= 0.2) return { kind: 'rating', q: Q.rating, truth: d > 0 ? 'higher' : 'lower',
-      labels: { higher: 'Kinder', lower: 'Harsher' }, reveal: `Here they average ${a.toFixed(1)} stars; everywhere else, ${b.toFixed(1)}.${hint}` }
-  }
-  // the genre rooms share the diary: an even share is one room in eight
-  const genreRooms = ROOMS.filter(r => r.id !== 'mirror').length
-  const share = all.filter(inRoom).length / all.length, even = 1 / genreRooms
-  if (!all.length) return null
-  return { kind: 'share', q: Q.share, truth: share > even ? 'higher' : 'lower',
-    labels: { higher: 'Crowded', lower: 'Quiet' }, reveal: `${all.filter(inRoom).length} of ${all.length} films, ${Math.round(share * 100)}%. An even share is ${Math.round(even * 100)}%.${hint}` }
+  const L = all.filter(inRoom)
+  if (!Q || !all.length || !L.length) return null
+  const m = Q.measure(L, all)
+  if (!m) return null
+  const hint = L.length < SMALL ? ' Few films, so a hint, not a pattern.' : ''
+  return { kind: 'room', q: Q.q, truth: m.yes ? 'higher' : 'lower', labels: { higher: 'Yes', lower: 'No' }, reveal: m.reveal + hint }
 }
 
 // the quiz before every other scene (the hall calendar, the workshop, the screening room, the balcony and the four
@@ -176,10 +203,11 @@ export function sceneQuiz(id, all) {
   if (!n) return null
   const pc = x => `${Math.round(x * 100)}%`
   if (id === 'calendar') {
-    const days = new Set(all.map(f => f.d)).size
-    const first = Math.min(...all.map(f => Date.parse(f.d))), last = Math.max(...all.map(f => Date.parse(f.d)))
-    const span = Math.round((last - first) / 864e5) + 1, share = days / span
-    return yesNo('Are they a daily diarist? More than one day in four has a film in it.', share > 0.25, `A film on ${days} of the ${span} days between the first and the last, ${pc(share)}.`, 'The hall calendar')
+    const months = new Set(all.map(f => f.d.slice(0, 7)))
+    const first = all.map(f => f.d).sort()[0], last = all.map(f => f.d).sort().at(-1)
+    const span = (Number(last.slice(0, 4)) - Number(first.slice(0, 4))) * 12 + Number(last.slice(5, 7)) - Number(first.slice(5, 7)) + 1
+    const gap = span - months.size
+    return yesNo('Did they ever go a whole month without logging a film?', gap > 0, `${gap} of the ${span} months between the first film and the last had none logged.`, 'The hall calendar')
   }
   if (id === 'workshop') {
     const rated = new Set(all.filter(f => f.r != null).map(f => f.t + '|' + f.y))
