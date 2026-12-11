@@ -72,11 +72,14 @@
   // scene's entry: the scroll is held there until the visitor answers. A room's entry is the start of its black card.
   const cardOf = id => { const c = ROOM.card / 100 * vh, r = Math.max(1, off[id][1] - c - vh); return { s: off[id][0] + DOOR * r, c } }
   // the outside stops hold at the same point the tape index jumps to, so a jump lands on the quiz
-  const OUTENTRY = STOP
+  // the outside scenes' questions come up as each scene begins (timeline.js OUTSIDE: pool, tilt to the sky, the tree, the garden)
+  const OUTENTRY = { pool: 170, sky: 530, tree: 900, garden: 930 }
   const entryOf = id => {
     if (isRoom(id)) return off[id] ? cardOf(id).s : null
     // the hall calendar's question comes a screen before the calendar starts to show, so it is answered first
     if (id === 'calendar') return off.calendar ? off.calendar[0] - vh : null
+    // the doorway scenes wait for their door, like the rooms: the hallway gives time to leave or go on
+    if (DOORS.includes(id)) return off[id] ? cardOfScene(id).s : null
     if (OUTENTRY[id] != null) return off.outro ? at('outro', V(OUTENTRY[id])) : null
     return off[id] ? off[id][0] : null
   }
@@ -170,20 +173,20 @@
     for (const k of ['calendar', ...ROOMS.map(r => r.id), 'workshop', 'cinema', 'balcony']) if (off[k] && y >= off[k][0] - vh * 0.3 && (!cur || off[k][0] > off[cur][0])) cur = k
     if (off.findings && y >= off.findings[0] - vh * 0.5) return null
     if (off.outro && y >= off.outro[0] - vh * 0.5)
-      return y >= at('outro', V(ENTER.garden)) ? 'garden' : y >= at('outro', V(ENTER.tree)) ? 'tree' : y >= at('outro', V(ENTER.sky)) ? 'sky' : y >= at('outro', V(ENTER.pool)) ? 'pool' : null
+      return y >= at('outro', V(OUTENTRY.garden)) ? 'garden' : y >= at('outro', V(OUTENTRY.tree)) ? 'tree' : y >= at('outro', V(OUTENTRY.sky)) ? 'sky' : y >= at('outro', V(OUTENTRY.pool)) ? 'pool' : null
     return cur
   })
 
   // where a scene's tape chapter starts: rooms at their card, the scenes with a quiz at their start, the rest at 3/4
   const SCENE_START = ['calendar', 'workshop', 'cinema', 'balcony']
-  const topOf = id => id === 'calendar' && off.calendar ? entryOf('calendar') : isRoom(id) && off[id] ? roomTop(id) : SCENE_START.includes(id) && off[id] ? off[id][0] : off[id] ? at(id, 0.75) : null
+  const topOf = id => id === 'calendar' && off.calendar ? entryOf('calendar') : isRoom(id) && off[id] ? roomTop(id) : DOORS.includes(id) && off[id] ? entryOf(id) : SCENE_START.includes(id) && off[id] ? off[id][0] : off[id] ? at(id, 0.75) : null
   function go(id) {
     const t = topOf(id)
     if (t != null) seek(t)
   }
   // the tape index (lib/chapters.js): where each stop starts. Rooms and attic scenes open at 3/4 of their section, the
   // outside stops at their resting points on the walk
-  const OUTSTOP = { pool: STOP.pool, sky: STOP.sky, tree: STOP.tree, garden: STOP.garden }
+  const OUTSTOP = OUTENTRY
   const CHAPTERS = $derived.by(() => {
     if (!off.calendar || !off.outro || !off.findings) return []
     return chapters(id => id === 'closet' ? (off.closet ? off.closet[0] : null) : id === 'road' ? 0 : id === 'pile' ? pileTop() : id === 'credits' ? off.findings[0] : OUTSTOP[id] ? at('outro', V(OUTSTOP[id])) : topOf(id))

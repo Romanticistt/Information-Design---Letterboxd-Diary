@@ -58,7 +58,9 @@ with sync_playwright() as p:
             pg.evaluate(f'window.scrollTo(0, {top} + 20)'); pg.wait_for_timeout(300)
             if rid in ROOM_IDS and pg.locator('.quiz').count():
                 fails.append(f'{w}px: {rid} quiz shows before the door')
-            pg.evaluate(f'window.scrollTo(0, {top} + 0.5 * ({h} - window.innerHeight))'); pg.wait_for_timeout(500)
+            # a doorway scene's question waits for its door (a fifth of the way in), a room's a half way
+            frac = 0.2 if rid in ['workshop', 'cinema', 'balcony'] else 0.5
+            pg.evaluate(f'window.scrollTo(0, {top} + {frac} * ({h} - window.innerHeight))'); pg.wait_for_timeout(500)
             if not pg.locator('.quiz').count():
                 fails.append(f'{w}px: {rid} quiz never shows'); continue
             pg.locator('.quiz .choices button', has_text='skip').click(); pg.wait_for_timeout(150)
