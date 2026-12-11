@@ -9,7 +9,7 @@
   import { ROOMS, stats, stars, fmtDate, rand, clamp, company, insight } from './rooms.js'
   import { isSeen } from './seen.svelte.js'
   import { sel, yFilms, yFilmsIn, yearNote } from './year.svelte.js'
-  let { room, p = 0, card = 1, vw = 1200, vh = 800, index = 0, mx = 0, my = 0, stairs = 'flat', onopen } = $props()
+  let { room, p = 0, card = 1, vw = 1200, vh = 800, index = 0, mx = 0, my = 0, stairs = 'flat', info: answered = null, onopen } = $props()
 
   const list = $derived([...yFilmsIn(room.id)].reverse())  // newest first: top left; only the year you picked
   const s = $derived(stats(list))
@@ -126,7 +126,7 @@
 {/snippet}
 
 <!-- the intertitle once the door is open: black, like the end credits, the room's finding (lib/Intertitle.svelte) -->
-<Intertitle {card} role="{room.name} · {room.genre} · {list.length} {list.length === 1 ? 'film' : 'films'}" {finding} />
+<Intertitle {card} role="{room.name} · {room.genre} · {list.length} {list.length === 1 ? 'film' : 'films'}" {finding} info={answered} />
 {#if stairs === 'flat'}<Hallway {room} a={walk} {index} {mirror} />{:else}<Stairs {room} a={walk} dir={stairs} />{/if}
 <!-- the mirror has no door: the corridor ends at it and you step up close, so it fades in instead of opening -->
 <div class="room grain" class:hall={mirror} style:--tint={room.tint} style:--lamp={room.lamp}

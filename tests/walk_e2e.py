@@ -15,7 +15,10 @@ def clear_quiz(pg):
     for _ in range(3):
         if not pg.locator('.quiz').count(): return
         pg.locator('.quiz .choices button', has_text='skip').click(); pg.wait_for_timeout(150)
-        pg.locator('.quiz .choices button', has_text='Go in').click(); pg.wait_for_timeout(1500)
+        # a scene's question shows a reveal with Go in; a room's answer goes straight to its info card
+        if pg.locator('.quiz .choices button', has_text='Go in').count():
+            pg.locator('.quiz .choices button', has_text='Go in').click()
+        pg.wait_for_timeout(1500)
 
 with sync_playwright() as p:
     b = p.chromium.launch()
@@ -59,16 +62,17 @@ with sync_playwright() as p:
             if not pg.locator('.quiz').count():
                 fails.append(f'{w}px: {rid} quiz never shows'); continue
             pg.locator('.quiz .choices button', has_text='skip').click(); pg.wait_for_timeout(150)
-            pg.locator('.quiz .choices button', has_text='Go in').click()
             if rid in ROOM_IDS:
-                # the card lifts as the walk moves on: watch for its finding for a moment
+                # a room's answer goes straight to its info card: the verdict and the reveal, then the finding
                 hit = False
-                for _ in range(60):
+                for _ in range(80):
                     el = pg.locator(f'#{rid} .intertitle')
-                    if el.count() and float(el.first.evaluate('e => getComputedStyle(e).opacity')) > 0.9 and el.first.locator('.say').count():
+                    if el.count() and float(el.first.evaluate('e => getComputedStyle(e).opacity')) > 0.9 and el.first.locator('.reveal').count():
                         hit = True; break
                     pg.wait_for_timeout(40)
-                if not hit: fails.append(f'{w}px: {rid} intertitle never shows after the quiz')
+                if not hit: fails.append(f'{w}px: {rid} info card with the reveal never shows after the question')
+            else:
+                pg.locator('.quiz .choices button', has_text='Go in').click()
             pg.wait_for_timeout(1500)
             clear_quiz(pg)
         pg.close()

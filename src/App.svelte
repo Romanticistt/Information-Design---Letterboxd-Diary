@@ -33,7 +33,7 @@
   import { ROOMS, films, pile, watchlist, clamp, stats, sceneInsight, uniqueFilms, guessFor, sceneQuiz, SCENE_QUIZ } from './lib/rooms.js'
   import Quiz from './lib/Quiz.svelte'
   import LeavePrompt from './lib/LeavePrompt.svelte'
-  import { hasQuizzed, markQuizzed } from './lib/quizzed.svelte.js'
+  import { hasQuizzed, markQuizzed, answerOf } from './lib/quizzed.svelte.js'
 
   let y = $state(0), vh = $state(800), vw = $state(1200), hw = $state(820)
   let open = $state(null)
@@ -115,8 +115,12 @@
   function answerQuiz(a) {
     quiz = { ...quiz, answer: a }
     const id = quiz.id
-    markQuizzed(id)
+    markQuizzed(id, a)
+    // a room's answer is shown on its own info card, so the walk goes straight there (lib/Intertitle.svelte)
+    if (isRoom(id)) enterScene(id)
   }
+  // the info card of a room after its question: the visitor's answer and the computed reveal (null until answered)
+  const roomInfo = id => { const a = answerOf(id); const g = a != null ? quizFor(id) : null; return g ? { ...g, answer: a } : null }
   // the walk goes on into the scene: a room's card lifts and the room opens; another scene simply starts
   function enterScene(id = quiz.id) {
     if (!id || quiz.id !== id || quiz.answer == null || quiz.passed) return
@@ -282,7 +286,7 @@
 {#each ROOMS as room, i}
   <section class="scene" style:height="{roomH(room.id)}vh" bind:this={els[room.id]} id={room.id}>
     <div class="stage">
-      <Room {room} index={i} stairs={stairsFor(i)} p={phase(room.id).room} card={phase(room.id).card} {vw} {vh} {mx} {my} onopen={f => open = f}
+      <Room {room} index={i} stairs={stairsFor(i)} p={phase(room.id).room} card={phase(room.id).card} {vw} {vh} {mx} {my} info={roomInfo(room.id)} onopen={f => open = f}
         />
           </div>
   </section>
