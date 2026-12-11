@@ -134,22 +134,35 @@ export function insight(id, all, yearMode, member = oneRoom) {
 // the rating: higher or lower than the rest of the diary, asked only when the gap is clear (0.2 stars or more). A room
 // without a clear gap gets the share question instead: bigger or smaller than an even share of the diary (1 of the 8
 // genre rooms). `truth` is the answer ('higher' or 'lower'), `labels` are the two buttons, `reveal` is what the page says.
+// each room asks in its own words (the answers are computed; these are only the questions)
+const ROOM_Q = {
+  living:  { rating: 'Are they kinder to the thrillers and crime in the living room than to the rest?', share: 'Is the living room crowded, or does it sit quiet?' },
+  kitchen: { rating: 'Do the comedies in the kitchen get kinder stars than the rest of the house?', share: 'Is the kitchen busy with comedies, or quiet?' },
+  basement:{ rating: 'Do the horror films in the basement get the kind stars, or the cold shoulder?', share: 'Is the basement crowded with horror, or does it stay quiet?' },
+  garage:  { rating: 'The garage is loud. Do its action films get kinder stars, or harsher?', share: 'Is the garage packed with action, or quiet?' },
+  bedroom: { rating: 'Do the romances in the bedroom get softer stars than everything else?', share: 'Is the bedroom full of romance, or quiet?' },
+  study:   { rating: 'Are the sci-fi and fantasy films in the study rated kindly, or harshly?', share: 'Is the study a crowded place of other worlds, or quiet?' },
+  nursery: { rating: 'The animations in the nursery: kinder stars than the rest of the house, or harsher?', share: 'Is the nursery crowded with animation, or quiet?' },
+  mirror:  { rating: 'The rewatches on the hallway mirror: are they rated kindly, or harshly?', share: 'Are the rewatches on the hallway mirror crowded, or quiet?' },
+  attic:   { rating: 'The mysteries and dramas up in the attic: kinder or harsher than the rest?', share: 'Is the attic crowded with mysteries, or quiet?' },
+}
+
 export function guessFor(id, all) {
   const inRoom = f => id === 'mirror' ? f.rw : f.g === id
   const L = all.filter(f => inRoom(f) && f.r != null), rest = all.filter(f => !inRoom(f) && f.r != null)
   const small = L.length < SMALL
   const hint = small ? ' Few films, so a hint, not a pattern.' : ''
-  const name = (ROOMS.find(r => r.id === id)?.name ?? 'room').toLowerCase()
+  const Q = ROOM_Q[id] ?? { rating: 'Do they rate this room kindly?', share: 'Is this room crowded, or quiet?' }
   if (L.length >= 4 && rest.length >= 4) {
     const a = mean(L.map(f => f.r)), b = mean(rest.map(f => f.r)), d = a - b
-    if (Math.abs(d) >= 0.2) return { kind: 'rating', q: `Are they kinder or harsher with the ${name} than with the rest of the house?`, truth: d > 0 ? 'higher' : 'lower',
+    if (Math.abs(d) >= 0.2) return { kind: 'rating', q: Q.rating, truth: d > 0 ? 'higher' : 'lower',
       labels: { higher: 'Kinder', lower: 'Harsher' }, reveal: `Here they average ${a.toFixed(1)} stars; everywhere else, ${b.toFixed(1)}.${hint}` }
   }
   // the genre rooms share the diary: an even share is one room in eight
   const genreRooms = ROOMS.filter(r => r.id !== 'mirror').length
   const share = all.filter(inRoom).length / all.length, even = 1 / genreRooms
   if (!all.length) return null
-  return { kind: 'share', q: `Is the ${name} crowded, with more than its fair share of the diary, or quiet?`, truth: share > even ? 'higher' : 'lower',
+  return { kind: 'share', q: Q.share, truth: share > even ? 'higher' : 'lower',
     labels: { higher: 'Crowded', lower: 'Quiet' }, reveal: `${all.filter(inRoom).length} of ${all.length} films, ${Math.round(share * 100)}%. An even share is ${Math.round(even * 100)}%.${hint}` }
 }
 

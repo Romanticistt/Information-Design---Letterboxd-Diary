@@ -75,10 +75,12 @@
   const OUTENTRY = STOP
   const entryOf = id => {
     if (isRoom(id)) return off[id] ? cardOf(id).s : null
+    // the hall calendar's question comes a screen before the calendar starts to show, so it is answered first
+    if (id === 'calendar') return off.calendar ? off.calendar[0] - vh : null
     if (OUTENTRY[id] != null) return off.outro ? at('outro', V(OUTENTRY[id])) : null
     return off[id] ? off[id][0] : null
   }
-  const windowOf = id => isRoom(id) ? ROOM.card / 100 * vh + vh : 0.5 * vh
+  const windowOf = id => isRoom(id) ? ROOM.card / 100 * vh + vh : id === 'calendar' ? 1.5 * vh : 0.5 * vh
   const quizFor = id => isRoom(id) ? guessFor(id, yFilms()) : sceneQuiz(id, yFilms())
   const titleOf = id => isRoom(id) ? `${ROOMS.find(r => r.id === id).name} · ${ROOMS.find(r => r.id === id).genre}` : (CHAPTERS.find(c => c.id === id)?.name ?? '')
   const QUIZ_IDS = ['calendar', ...ROOMS.map(r => r.id), 'workshop', 'cinema', 'balcony', 'pool', 'sky', 'tree', 'garden']
@@ -122,7 +124,7 @@
     quiz = { ...quiz, passed: true }
     if (e == null) return
     // a room: the card comes up to where its finding is fully readable, and stays there until the visitor scrolls on
-    const top = isRoom(id) ? cardOf(id).s + 0.3 * cardOf(id).c : e + 0.25 * vh
+    const top = isRoom(id) ? cardOf(id).s + 0.3 * cardOf(id).c : id === 'calendar' ? off.calendar[0] + 0.25 * vh : e + 0.25 * vh
     window.scrollTo({ top, behavior: 'smooth' })
   }
   const gardenTop = $derived(CHAPTERS.find(c => c.id === 'garden')?.top ?? null)
@@ -161,7 +163,7 @@
 
   // where a scene's tape chapter starts: rooms at their card, the scenes with a quiz at their start, the rest at 3/4
   const SCENE_START = ['calendar', 'workshop', 'cinema', 'balcony']
-  const topOf = id => isRoom(id) && off[id] ? roomTop(id) : SCENE_START.includes(id) && off[id] ? off[id][0] : off[id] ? at(id, 0.75) : null
+  const topOf = id => id === 'calendar' && off.calendar ? entryOf('calendar') : isRoom(id) && off[id] ? roomTop(id) : SCENE_START.includes(id) && off[id] ? off[id][0] : off[id] ? at(id, 0.75) : null
   function go(id) {
     const t = topOf(id)
     if (t != null) seek(t)
@@ -262,7 +264,7 @@
 <!-- the entrance hall: the year you picked, day by day, before the first room -->
 <!-- the menu after the tape: every scene of the walk as a button, Start to go on with the tour, and the film picker -->
 <section class="scene" style:height="{HEIGHT.menu}vh" bind:this={els.menu} id="menu">
-  <div class="stage"><DvdMenu chapters={CHAPTERS} onstart={() => off.calendar && seek(off.calendar[0])} onpick={c => seek(c.top)} /></div>
+  <div class="stage"><DvdMenu chapters={CHAPTERS} onstart={() => off.calendar && seek(entryOf('calendar'))} onpick={c => seek(c.top)} /></div>
 </section>
 <section class="scene" style:height="{HEIGHT.calendar}vh" bind:this={els.calendar} id="calendar">
   <div class="stage"><Calendar p={prog('calendar')} {vw} {vh} onopen={f => open = f} /></div>
