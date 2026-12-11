@@ -73,7 +73,7 @@
   const cardOf = id => { const c = ROOM.card / 100 * vh, r = Math.max(1, off[id][1] - c - vh); return { s: off[id][0] + DOOR * r, c } }
   // the outside stops hold at the same point the tape index jumps to, so a jump lands on the quiz
   // the outside scenes' questions come up as each scene begins (timeline.js OUTSIDE: pool, tilt to the sky, the tree, the garden)
-  const OUTENTRY = { pool: 170, sky: 580, tree: 900, garden: 930 }
+  const OUTENTRY = { pool: 170, sky: 580, tree: 790, garden: 957 }
   const entryOf = id => {
     if (isRoom(id)) return off[id] ? cardOf(id).s : null
     // the hall calendar's question comes a screen before the calendar starts to show, so it is answered first
