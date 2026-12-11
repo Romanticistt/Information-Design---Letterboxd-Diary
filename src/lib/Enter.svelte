@@ -6,7 +6,7 @@
   import Hallway from './Hallway.svelte'
   import Intertitle from './Intertitle.svelte'
   import { clamp } from './rooms.js'
-  let { p = 0, name, lamp = '#f3dc9c', index = 0, card = 1, role = name, finding = null, children } = $props()
+  let { p = 0, name, lamp = '#f3dc9c', index = 0, card = 1, role = name, finding = null, info = null, children } = $props()
 
   const walk = $derived(clamp(p / 0.12))
   const door = $derived(clamp((p - 0.12) / 0.08))
@@ -24,7 +24,7 @@
 </div>
 <div class="black" style:opacity={out}></div>
 <!-- the black screen with the room's finding, once the door is open (lib/walk.js times it) -->
-<Intertitle {card} {role} {finding} />
+<Intertitle {card} {role} {finding} {info} />
 
 <style>
   .inside { position: absolute; inset: 0; }

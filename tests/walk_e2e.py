@@ -64,8 +64,8 @@ with sync_playwright() as p:
             if not pg.locator('.quiz').count():
                 fails.append(f'{w}px: {rid} quiz never shows'); continue
             pg.locator('.quiz .choices button', has_text='skip').click(); pg.wait_for_timeout(150)
-            if rid in ROOM_IDS:
-                # a room's answer goes straight to its info card: the verdict and the reveal, then the finding
+            if rid in ROOM_IDS + ['workshop', 'cinema', 'balcony']:
+                # a room's or doorway scene's answer goes straight to its info card: the verdict and the reveal, then the finding
                 hit = False
                 for _ in range(80):
                     el = pg.locator(f'#{rid} .intertitle')

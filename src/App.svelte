@@ -73,7 +73,7 @@
   const cardOf = id => { const c = ROOM.card / 100 * vh, r = Math.max(1, off[id][1] - c - vh); return { s: off[id][0] + DOOR * r, c } }
   // the outside stops hold at the same point the tape index jumps to, so a jump lands on the quiz
   // the outside scenes' questions come up as each scene begins (timeline.js OUTSIDE: pool, tilt to the sky, the tree, the garden)
-  const OUTENTRY = { pool: 170, sky: 530, tree: 900, garden: 930 }
+  const OUTENTRY = { pool: 170, sky: 580, tree: 900, garden: 930 }
   const entryOf = id => {
     if (isRoom(id)) return off[id] ? cardOf(id).s : null
     // the hall calendar's question comes a screen before the calendar starts to show, so it is answered first
@@ -120,7 +120,7 @@
     const id = quiz.id
     markQuizzed(id, a)
     // a room's answer is shown on its own info card, so the walk goes straight there (lib/Intertitle.svelte)
-    if (isRoom(id)) enterScene(id)
+    if (isRoom(id) || DOORS.includes(id)) enterScene(id)
   }
   // the info card of a room after its question: the visitor's answer and the computed reveal (null until answered)
   const roomInfo = id => { const a = answerOf(id); const g = a != null ? quizFor(id) : null; return g ? { ...g, answer: a } : null }
@@ -296,16 +296,16 @@
   {#if room.id === 'attic'}
     <!-- next to the attic, under the roof: the workshop with the unfinished films on its board -->
     <section class="scene" style:height="{HEIGHT.workshop + CARD}vh" bind:this={els.workshop} id="workshop">
-      <div class="stage"><Enter p={phase('workshop').room} card={phase('workshop').card} name="Workshop" role="Workshop · unrated films · {unfinished} films" finding={sceneInsight('workshop', yFilms(), sel.year !== 'all' && sel.year)} lamp="#d9b072" index={9}><Workshop onopen={f => open = f} /></Enter></div>
+      <div class="stage"><Enter p={phase('workshop').room} card={phase('workshop').card} name="Workshop" role="Workshop · unrated films · {unfinished} films" finding={sceneInsight('workshop', yFilms(), sel.year !== 'all' && sel.year)} info={roomInfo('workshop')} lamp="#d9b072" index={9}><Workshop onopen={f => open = f} /></Enter></div>
     </section>
     <!-- then the screening room, then out onto the balcony.
          Its films are clicked through, not scrolled, so the scene only holds for a screen and a half. -->
     <section class="scene" style:height="{HEIGHT.cinema + CARD}vh" bind:this={els.cinema} id="cinema">
-      <div class="stage"><Enter p={phase('cinema').room} card={phase('cinema').card} name="Screening room" role="Screening room · who and where · {yFilms().length} films" finding={sceneInsight('cinema', yFilms(), sel.year !== 'all' && sel.year)} lamp="#e0404a" index={10}><Cinema active={current === 'cinema' && phase('cinema').room > 0.2 && phase('cinema').room < 0.94} onopen={f => open = f} /></Enter></div>
+      <div class="stage"><Enter p={phase('cinema').room} card={phase('cinema').card} name="Screening room" role="Screening room · who and where · {yFilms().length} films" finding={sceneInsight('cinema', yFilms(), sel.year !== 'all' && sel.year)} info={roomInfo('cinema')} lamp="#e0404a" index={10}><Cinema active={current === 'cinema' && phase('cinema').room > 0.2 && phase('cinema').room < 0.94} onopen={f => open = f} /></Enter></div>
     </section>
     <section class="scene" style:height="{HEIGHT.balcony + CARD}vh" bind:this={els.balcony} id="balcony">
       <!-- the balcony has no door: its black intertitle comes first, as you step out from the screening room -->
-      <div class="stage"><View p={balc.room} onopen={f => open = f} /><Intertitle card={balc.card} role="The balcony · where the films were made · {uniqueFilms(yFilms()).length} films" finding={sceneInsight('balcony', yFilms(), sel.year !== 'all' && sel.year)} /></div>
+      <div class="stage"><View p={balc.room} onopen={f => open = f} /><Intertitle card={balc.card} role="The balcony · where the films were made · {uniqueFilms(yFilms()).length} films" finding={sceneInsight('balcony', yFilms(), sel.year !== 'all' && sel.year)} info={roomInfo('balcony')} /></div>
     </section>
   {/if}
 {/each}

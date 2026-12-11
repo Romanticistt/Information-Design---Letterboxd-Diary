@@ -228,8 +228,9 @@ export function sceneQuiz(id, all) {
     return yesNo('Do they dive in generously: higher stars than the Letterboxd crowd, on average?', m > 0, `On average ${Math.abs(m).toFixed(1)} stars ${m > 0 ? 'above' : 'below'} the Letterboxd average, over ${d.length} rated films.`, 'The pool')
   }
   if (id === 'sky') {
-    const people = sky.people?.length ?? 0
-    return yesNo('Is the sky full? Are there more than a hundred people up there?', people > 100, `${people} people are in the sky, each one a constellation of their films.`, 'The sky')
+    const people = sky.people ?? []
+    const directors = people.filter(p => p.role === 'd').length
+    return yesNo('Are more than one in ten of the people in the sky directors?', directors / people.length > 0.1, `${directors} of the ${people.length} people in the sky directed their films, ${pc(directors / people.length)}. The rest acted in them.`, 'The sky')
   }
   if (id === 'tree') {
     const y4 = all.filter(f => f.d.startsWith('2024')).length, y5 = all.filter(f => f.d.startsWith('2025')).length
