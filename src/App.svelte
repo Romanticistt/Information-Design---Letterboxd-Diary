@@ -124,7 +124,8 @@
     quiz = { ...quiz, passed: true }
     if (e == null) return
     // a room: the card comes up to where its finding is fully readable, and stays there until the visitor scrolls on
-    const top = isRoom(id) ? cardOf(id).s + 0.3 * cardOf(id).c : id === 'calendar' ? off.calendar[0] + 0.25 * vh : e + 0.25 * vh
+    // a scene with a door: its card comes up to where its finding is readable, inside the room (not in front of the door)
+    const top = isRoom(id) || DOORS.includes(id) ? cardOfScene(id).s + 0.3 * cardOfScene(id).c : id === 'calendar' ? off.calendar[0] + 0.25 * vh : e + 0.25 * vh
     window.scrollTo({ top, behavior: 'smooth' })
   }
   const gardenTop = $derived(CHAPTERS.find(c => c.id === 'garden')?.top ?? null)
@@ -134,6 +135,7 @@
   // leaving a scene (lib/LeavePrompt.svelte): from the last screen of a scene until the next room's door opens. Shown once
   // per scene left; it is not shown inside a room, and a jump (the index, the menu) clears it
   const SCENES = [...ROOMS.map(r => r.id), 'workshop', 'cinema', 'balcony']
+  const DOORS = ['workshop', 'cinema', 'balcony']
   const sceneAt = $derived(SCENES.find(id => off[id] && y >= off[id][0] && y < off[id][0] + off[id][1]) ?? null)
   const nameOf = id => id ? (isRoom(id) ? ROOMS.find(r => r.id === id).name : (CHAPTERS.find(c => c.id === id)?.name ?? '')) : null
   let leftDone = $state(null)
@@ -142,15 +144,22 @@
       const id = SCENES[i], o = off[id]
       if (!o) continue
       const end = o[0] + o[1], next = SCENES[i + 1] ?? null
-      const enterAt = next && off[next] ? (isRoom(next) ? cardOf(next).s : end + vh) : end + vh
+      // the leaving zone ends where the next scene's question starts, so answering that question does not bring it up
+      const enterAt = next && off[next] ? entryOf(next) : end + vh
       if (y >= end - vh && y < enterAt && !tape.seeking) return { from: id, to: next && off[next] ? next : null }
     }
     return null
   })
-  const leave = $derived(leaving && leaving.from !== leftDone ? leaving : null)
+  const leave = $derived(leaving && leaving.from !== leftDone && !activeQuiz ? leaving : null)
   function leaveDone() { leftDone = leaving?.from ?? leftDone }
   // where a room's walk starts: just inside the door, so its guess is on screen (the card is the first fifth of it)
   const roomTop = id => cardOf(id).s
+  // the black card of a scene with a door (the rooms, the workshop, the screening room, the balcony); its s is where the card starts
+  const cardOfScene = id => {
+    if (isRoom(id)) return cardOf(id)
+    const c = CARD / 100 * vh, r = Math.max(1, off[id][1] - c - vh)
+    return { s: off[id][0] + (id === 'balcony' ? 0 : DOOR) * r, c }
+  }
 
   const current = $derived.by(() => {
     let cur = null
